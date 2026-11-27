@@ -119,6 +119,14 @@
   /* ---------- skills ---------- */
   .skills { padding: 40px 0 8px; border-top: 1px solid var(--rule); }
   .skills h2.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; font-weight: 500; margin-bottom: 22px; }
+  .skills-box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 0; }
+  .skills-box > summary::-webkit-details-marker { display: none; }
+  .skills-box > summary h2.eyebrow { margin-bottom: 0; }
+  .skills-box > summary:hover h2.eyebrow { color: var(--copper-dark); }
+  .skills-toggle::before { content: "+"; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--copper); }
+  .skills-box[open] .skills-toggle::before { content: "−"; }
+  .skills-box[open] > summary { margin-bottom: 22px; }
+  .skills-box:not([open]) { padding-bottom: 24px; }
   .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px 28px; }
   .skill-group h3 { font-size: 13px; color: var(--ink-muted); font-weight: 500; font-family: 'IBM Plex Sans', sans-serif; margin-bottom: 10px; }
   .tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -273,9 +281,13 @@
 
 <section class="skills" id="skills">
   <div class="wrap">
-    <h2 class="eyebrow">
-      <span data-lang="en">Skills</span><span data-lang="fr" hidden>Compétences</span>
-    </h2>
+    <details class="skills-box" id="skills-box">
+    <summary>
+      <h2 class="eyebrow">
+        <span data-lang="en">Skills</span><span data-lang="fr" hidden>Compétences</span>
+      </h2>
+      <span class="skills-toggle" aria-hidden="true"></span>
+    </summary>
     <div class="skill-grid">
       <div class="skill-group">
         <h3>
@@ -322,13 +334,38 @@
       </div>
       <div class="skill-group">
         <h3>
+          <span data-lang="en">Agentic &amp; distributed AI</span>
+          <span data-lang="fr" hidden>IA agentique et distribuée</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">agentic AI</span><span class="tag">multi-agent systems</span>
+          <span class="tag">distributed &amp; mesh inference</span><span class="tag">edge/local inference</span>
+          <span class="tag">local LLMs (LM Studio)</span>
+          <span class="tag">Whisper STT</span><span class="tag">output validation</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
           <span data-lang="en">ML &amp; edge AI</span>
           <span data-lang="fr" hidden>IA embarquée et ML</span>
         </h3>
         <div class="tag-row">
           <span class="tag">PyTorch</span><span class="tag">VLM inference</span>
           <span class="tag">LoRA fine-tuning</span><span class="tag">MediaPipe</span>
-          <span class="tag">RAVE / nn~</span><span class="tag">TF-IDF</span>
+          <span class="tag">RAVE / nn~</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Audio, DSP &amp; sequencing</span>
+          <span data-lang="fr" hidden>Audio, DSP et séquençage</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">real-time synthesis</span><span class="tag">DSP (numpy/scipy)</span>
+          <span class="tag">drum &amp; FM synthesis</span><span class="tag">sequencing &amp; clock sync</span>
+          <span class="tag">microtonal tuning</span><span class="tag">speech synthesis (eSpeak)</span>
+          <span class="tag">MIDI</span><span class="tag">Pure Data/JACK</span>
+          <span class="tag">modular / Eurorack</span>
         </div>
       </div>
       <div class="skill-group">
@@ -343,6 +380,7 @@
         </div>
       </div>
     </div>
+    </details>
   </div>
 </section>
 
@@ -438,7 +476,7 @@
         </div>
 
         <div class="card">
-          <h3>Antenne — PoE motion sensor</h3>
+          <h3>9-DoF PoE instrument</h3>
           <div class="bp-panel">
             <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: a MOD-MPU9150 9DoF sensor feeds ESP32-PoE firmware, which fuses orientation and streams it as an OSC bundle over PoE Ethernet.">
               <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
@@ -478,7 +516,7 @@
         </div>
 
         <div class="card">
-          <h3>snake_differ — on-device motion detection</h3>
+          <h3>Networked frame-difference motion tracker</h3>
           <div class="bp-panel">
             <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: onboard camera and microphone feed ESP32-S3 firmware, which outputs an OSC bundle over WiFi.">
               <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
@@ -520,8 +558,132 @@
     </div>
 
     <div class="pillar">
-      <div class="pillar-label"><span data-lang="en">Embedded &amp; edge AI</span><span data-lang="fr" hidden>IA embarquée et en périphérie</span></div>
+      <div class="pillar-label"><span data-lang="en">AI &amp; distributed systems</span><span data-lang="fr" hidden>IA et systèmes distribués</span></div>
       <div class="card-grid">
+
+        <div class="card">
+          <h3>Study for five agentic phones and distributed inference</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 252" role="img" aria-label="Diagram: a MIDI controller drives a laptop running a local language model and the shared clock, which broadcasts OSC over UDP to five Android phones that write, sing and synthesize their own parts.">
+              <rect x="0" y="0" width="400" height="252" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 230 L390 242 L378 242"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">nanoKONTROL2</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">performer conducts palettes</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">Laptop: clock + local LLM</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">LM Studio, Whisper, heartbeat</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="154" text-anchor="middle">OSC over UDP broadcast</text>
+              <text class="bp-sub" x="200" y="167" text-anchor="middle">one shared bus, no addressing</text>
+              <line class="bp-line" x1="200" y1="176" x2="200" y2="200" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="200" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="214" text-anchor="middle">5 Android phones, Termux</text>
+              <text class="bp-out-sub" x="200" y="227" text-anchor="middle">each writes, sings, synthesizes</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">Live electronic performance for five repurposed Android phones, each both an AI voice
+            that writes and sings its own lines and a numpy synthesizer. Conducted from a MIDI controller over an
+            OSC broadcast bus, fully local (on-laptop LLM and Whisper), with heartbeat state recovery so a phone
+            can restart mid-show.</span>
+            <span data-lang="fr" hidden>Performance électronique en direct pour cinq téléphones Android réaffectés, chacun à
+            la fois voix IA qui écrit et chante ses propres lignes et synthétiseur numpy. Dirigée depuis un
+            contrôleur MIDI via un bus OSC en diffusion, entièrement locale (LLM et Whisper sur le portable), avec
+            reprise d'état par battement de cœur pour qu'un téléphone puisse redémarrer en plein spectacle.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">Python</span><span class="tag">OSC/UDP</span>
+            <span class="tag">local LLM</span><span class="tag">Android/Termux</span>
+          </div>
+          <div class="private-note">
+            <span data-lang="en">Private code — available on request. <a href="agentic_smartphone_choir_architecture_en.html">Read the architecture write-up →</a></span>
+            <span data-lang="fr" hidden>Code privé — disponible sur demande. <a href="agentic_smartphone_choir_architecture_fr.html">Lire la note d'architecture →</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Distributed multi-agent signal processing</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: a Raspberry Pi cluster runs per-Pi agent decisions or tile claims, streaming a composited canvas to a TCP display server.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">Raspberry Pi cluster</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">Syncthing shared folder</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">Agent choice or tile claim</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">LLM pick or file-locked tile</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Display server, TCP</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">live composited canvas</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">Distributed image-processing installation across a Raspberry Pi cluster, in two
+            architectures: per-Pi AI agents choosing transformations from live system telemetry, and a
+            concurrent tile-based canvas with file-locking and live TCP display.</span>
+            <span data-lang="fr" hidden>Installation de traitement d'image distribué sur une grappe de Raspberry Pi, selon deux
+            architectures : des agents IA par Pi choisissant des transformations à partir de la télémétrie
+            système en direct, et une toile partagée par tuiles concurrentes avec verrouillage de fichiers et
+            affichage TCP en direct.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">Python</span><span class="tag">distributed systems</span>
+            <span class="tag">LLM agents</span><span class="tag">Syncthing</span>
+          </div>
+          <div class="repo-link">
+            <a href="https://github.com/cbicari/technocompost" target="_blank" rel="noopener">technocompost</a> ·
+            <span data-lang="en"><a href="technocompost_architecture_en.html">architecture write-up</a></span>
+            <span data-lang="fr" hidden><a href="technocompost_architecture_fr.html">note d'architecture</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>LLM feedback in a self-observing volumetric installation</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: depth cameras and an external fisheye camera feed volumetric capture and a vision-language model, which drive spherical projection and generative visuals in a closed self-observing loop.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">Depth + fisheye cameras</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">volumetric + external view</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">Point cloud + local VLM</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">Stable Diffusion, EN/FR description</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Sphere projection</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">self-observing feedback loop</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">A real-time installation where a vision-language model watches the piece from
+            outside, describes it in English and French, and feeds that description back in as a prompt
+            steering the generative visuals — while spectators' own volumetric point cloud shapes the same
+            imagery from the inside.</span>
+            <span data-lang="fr" hidden>Une installation en temps réel où un modèle vision-langage observe la
+            pièce de l'extérieur, la décrit en anglais et en français, puis réinjecte cette description comme
+            invite pour orienter les visuels génératifs — pendant que le nuage de points volumétrique des
+            spectateurs façonne la même image de l'intérieur.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">Vision-language model</span><span class="tag">Stable Diffusion</span>
+            <span class="tag">OSC</span><span class="tag">real-time orchestration</span>
+          </div>
+          <div class="private-note">
+            <span data-lang="en">Private installation — available on request. <a href="aida_installation_architecture_en.html">Read the architecture write-up →</a></span>
+            <span data-lang="fr" hidden>Installation privée — disponible sur demande. <a href="aida_installation_architecture_fr.html">Lire la note d'architecture →</a></span>
+          </div>
+        </div>
 
         <div class="card">
           <h3>Realtime latent-space synthesis</h3>
@@ -654,53 +816,6 @@
         </div>
 
         <div class="card">
-          <h3>Self-observing volumetric installation</h3>
-          <div class="bp-panel">
-            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: depth cameras and an external fisheye camera feed volumetric capture and a vision-language model, which drive spherical projection and generative visuals in a closed self-observing loop.">
-              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
-              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
-              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
-              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="34" text-anchor="middle">Depth + fisheye cameras</text>
-              <text class="bp-sub" x="200" y="47" text-anchor="middle">volumetric + external view</text>
-              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="94" text-anchor="middle">Point cloud + local VLM</text>
-              <text class="bp-sub" x="200" y="107" text-anchor="middle">Stable Diffusion, EN/FR description</text>
-              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
-              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Sphere projection</text>
-              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">self-observing feedback loop</text>
-            </svg>
-          </div>
-          <p>
-            <span data-lang="en">A real-time installation where a vision-language model watches the piece from
-            outside, describes it in English and French, and feeds that description back in as a prompt
-            steering the generative visuals — while spectators' own volumetric point cloud shapes the same
-            imagery from the inside.</span>
-            <span data-lang="fr" hidden>Une installation en temps réel où un modèle vision-langage observe la
-            pièce de l'extérieur, la décrit en anglais et en français, puis réinjecte cette description comme
-            invite pour orienter les visuels génératifs — pendant que le nuage de points volumétrique des
-            spectateurs façonne la même image de l'intérieur.</span>
-          </p>
-          <div class="tag-row">
-            <span class="tag">Vision-language model</span><span class="tag">Stable Diffusion</span>
-            <span class="tag">OSC</span><span class="tag">real-time orchestration</span>
-          </div>
-          <div class="private-note">
-            <span data-lang="en">Private installation — available on request. <a href="aida_installation_architecture_en.html">Read the architecture write-up →</a></span>
-            <span data-lang="fr" hidden>Installation privée — disponible sur demande. <a href="aida_installation_architecture_fr.html">Lire la note d'architecture →</a></span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <div class="pillar">
-      <div class="pillar-label"><span data-lang="en">Systems &amp; distributed infrastructure</span><span data-lang="fr" hidden>Systèmes et infrastructure distribuée</span></div>
-      <div class="card-grid">
-
-        <div class="card">
           <h3>Firefly MV / dc1394 camera integration</h3>
           <div class="bp-panel">
             <svg viewBox="0 0 400 252" role="img" aria-label="Diagram: a Firefly MV camera is granted access by a udev rule, tested via libdc1394 or bridged via GStreamer, reaching consumer apps as a standard webcam.">
@@ -743,49 +858,8 @@
           </div>
         </div>
 
-        <div class="card">
-          <h3>technocompost — distributed multi-agent pipeline</h3>
-          <div class="bp-panel">
-            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: a Raspberry Pi cluster runs per-Pi agent decisions or tile claims, streaming a composited canvas to a TCP display server.">
-              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
-              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
-              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
-              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="34" text-anchor="middle">Raspberry Pi cluster</text>
-              <text class="bp-sub" x="200" y="47" text-anchor="middle">Syncthing shared folder</text>
-              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="94" text-anchor="middle">Agent choice or tile claim</text>
-              <text class="bp-sub" x="200" y="107" text-anchor="middle">LLM pick or file-locked tile</text>
-              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
-              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Display server, TCP</text>
-              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">live composited canvas</text>
-            </svg>
-          </div>
-          <p>
-            <span data-lang="en">Distributed image-processing installation across a Raspberry Pi cluster, in two
-            architectures: per-Pi AI agents choosing transformations from live system telemetry, and a
-            concurrent tile-based canvas with file-locking and live TCP display.</span>
-            <span data-lang="fr" hidden>Installation de traitement d'image distribué sur une grappe de Raspberry Pi, selon deux
-            architectures : des agents IA par Pi choisissant des transformations à partir de la télémétrie
-            système en direct, et une toile partagée par tuiles concurrentes avec verrouillage de fichiers et
-            affichage TCP en direct.</span>
-          </p>
-          <div class="tag-row">
-            <span class="tag">Python</span><span class="tag">distributed systems</span>
-            <span class="tag">LLM agents</span><span class="tag">Syncthing</span>
-          </div>
-          <div class="repo-link">
-            <a href="https://github.com/cbicari/technocompost" target="_blank" rel="noopener">technocompost</a> ·
-            <span data-lang="en"><a href="technocompost_architecture_en.html">architecture write-up</a></span>
-            <span data-lang="fr" hidden><a href="technocompost_architecture_fr.html">note d'architecture</a></span>
-          </div>
-        </div>
-
       </div>
     </div>
-
     <div class="pillar">
       <div class="pillar-label"><span data-lang="en">Signal architecture &amp; instrument design</span><span data-lang="fr" hidden>Architecture de signal et conception d'instruments</span></div>
       <div class="card-grid">
@@ -939,6 +1013,18 @@
 
   tick();
   setInterval(tick, 2200);
+})();
+
+// Open the collapsed Skills box when reached via the nav link or a #skills URL.
+(function () {
+  var box = document.getElementById('skills-box');
+  if (!box) return;
+  function openIfSkills() { if (location.hash === '#skills') box.open = true; }
+  openIfSkills();
+  window.addEventListener('hashchange', openIfSkills);
+  document.querySelectorAll('a[href="#skills"]').forEach(function (a) {
+    a.addEventListener('click', function () { box.open = true; });
+  });
 })();
 </script>
 

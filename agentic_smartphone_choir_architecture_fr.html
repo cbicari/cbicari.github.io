@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Étude pour cinq téléphones agentiques et inférence distribuée — Vue d'ensemble de l'architecture</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2328;
+    --muted: #57606a;
+    --border: #d0d7de;
+    --code-bg: #f6f8fa;
+    --accent-bg: #eef1fb;   --accent-border: #7f77dd;
+    --teal-bg: #e1f5ee;     --teal-border: #1d9e75;
+    --coral-bg: #faece7;    --coral-border: #d85a30;
+    --amber-bg: #faeeda;    --amber-border: #ba7517;
+    --gray-bg: #f1efe8;     --gray-border: #888780;
+  }
+  body {
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    line-height: 1.6;
+  }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 44px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { font-size: 16px; margin-top: 28px; }
+  .subtitle { color: var(--muted); margin-top: 0; }
+  a { color: #0969da; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; font-size: 14px; vertical-align: top; }
+  th { background: var(--code-bg); }
+  code { background: var(--code-bg); padding: 2px 5px; border-radius: 4px; font-size: 90%; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  ul, ol { padding-left: 22px; }
+  .diagram { margin: 28px 0; }
+  .box { fill: var(--gray-bg); stroke: var(--gray-border); stroke-width: 1; }
+  .box-accent { fill: var(--accent-bg); stroke: var(--accent-border); stroke-width: 1; }
+  .box-teal { fill: var(--teal-bg); stroke: var(--teal-border); stroke-width: 1; }
+  .box-coral { fill: var(--coral-bg); stroke: var(--coral-border); stroke-width: 1; }
+  .box-amber { fill: var(--amber-bg); stroke: var(--amber-border); stroke-width: 1; }
+  .box-purple { fill: var(--accent-bg); stroke: var(--accent-border); stroke-width: 1; }
+  .title { font-size: 14px; font-weight: 600; fill: var(--text); }
+  .subtitle-svg { font-size: 12px; fill: var(--muted); }
+  .arrow { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .cycle-note { font-size: 12px; fill: var(--muted); font-style: italic; }
+  figcaption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  @media (max-width: 600px) {
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
+  .doc-nav { max-width: 860px; margin: 0 auto 8px; padding: 14px 24px 0; display: flex;
+    justify-content: space-between; align-items: center; font-size: 13.5px; }
+  .doc-nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid transparent; }
+  .doc-nav a:hover { color: #0969da; border-bottom-color: #0969da; }
+</style>
+</head>
+<body>
+
+<div class="doc-nav">
+  <a href="index.html">← Retour au portfolio</a>
+  <a href="agentic_smartphone_choir_architecture_en.html">English</a>
+</div>
+
+<h1>Étude pour cinq téléphones agentiques et inférence distribuée</h1>
+<p class="subtitle">Vue d'ensemble de l'architecture — projet : <code>agentic-smart-phone-choir</code> (code non public)</p>
+
+<h2>Objectif</h2>
+<p>
+<em>Étude pour cinq téléphones agentiques et inférence distribuée</em> est une performance électronique en direct pour cinq téléphones Android
+réaffectés. Chaque téléphone est à la fois chanteur et instrument : une voix IA qui écrit et chante ses propres
+lignes, et un petit synthétiseur qui joue batteries, basses, bourdons et chansons. Un·e interprète dirige
+l'ensemble en direct depuis un contrôleur MIDI, en passant d'une <em>palette</em> à l'autre — des sections qui
+définissent chacune comment le chœur sonne, parle et apparaît.
+</p>
+<p>
+Tout fonctionne en local : le modèle de langage et la reconnaissance vocale tournent sur un portable, les
+téléphones synthétisent leur propre son, et aucun service infonuagique n'intervient. Trois écrans Raspberry Pi
+de l'installation <a href="technocompost_architecture_fr.html">Technocompost</a> reflètent les couleurs, les
+glitchs et le jeu du chœur.
+</p>
+
+<h2>Matériel</h2>
+<table>
+  <tr><th>Composant</th><th>Rôle</th></tr>
+  <tr><td>5× téléphones Android (<code>choir-00</code> … <code>choir-04</code>), rootés, sous Termux</td><td>Une voix et un instrument chacun, avec leur propre haut-parleur, écran et micro</td></tr>
+  <tr><td>Portable</td><td>Exécute les programmes de direction, le modèle de langage local (LM Studio) et la reconnaissance vocale (Whisper)</td></tr>
+  <tr><td>Korg nanoKONTROL2</td><td>Le contrôleur de l'interprète : 8 tranches avec fader, potentiomètre et boutons S/M/R, plus les boutons de transport</td></tr>
+  <tr><td>3× écrans Raspberry Pi 4</td><td>Les écrans de Technocompost, à l'écoute des messages du chœur</td></tr>
+  <tr><td>Un routeur local</td><td>Un seul réseau pour tout ; tous les messages sont des diffusions UDP</td></tr>
+</table>
+
+<h2>Architecture générale</h2>
+<p>
+Tous les appareils partagent un seul bus de messages : <strong>OSC en diffusion UDP</strong>. Aucun message
+n'est adressé à une machine en particulier ; chaque programme entend tout et garde ce qui le concerne.
+</p>
+<ul>
+  <li><strong>Le portable</strong> envoie l'horloge commune (les temps), la palette en cours, les gestes du
+  contrôleur, et un <strong>battement de cœur toutes les 4 s</strong> qui répète tout l'état, pour qu'un
+  téléphone redémarré en plein spectacle se remette à jour en quelques secondes.</li>
+  <li><strong>Les téléphones</strong> annoncent ce qu'ils chantent, leur état et leurs glitchs ; les autres
+  téléphones, le tableau et les écrans Pi y réagissent.</li>
+  <li><strong>Les écrans Pi</strong> ne font qu'écouter : couleurs des palettes, géométrie des glitchs, arène
+  du jeu, l'œil de « HAL ».</li>
+</ul>
+
+<div class="diagram">
+<svg width="100%" viewBox="0 0 680 390" role="img">
+<title>Architecture générale</title>
+<desc>Un contrôleur MIDI pilote le portable, qui exécute les programmes de direction et le modèle de langage local. Le portable et les cinq téléphones partagent un bus OSC en diffusion ; trois écrans Raspberry Pi écoutent le même bus.</desc>
+<defs>
+<marker id="arrow1f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect class="box" x="40" y="30" width="150" height="56" rx="8"/>
+<text class="title" x="115" y="52" text-anchor="middle">nanoKONTROL2</text>
+<text class="subtitle-svg" x="115" y="70" text-anchor="middle">Contrôleur MIDI</text>
+
+<line class="arrow" x1="190" y1="58" x2="228" y2="58" marker-end="url(#arrow1f)"/>
+
+<rect class="box-coral" x="230" y="20" width="410" height="150" rx="16"/>
+<text class="title" x="435" y="40" text-anchor="middle">Portable</text>
+<rect class="box-purple" x="248" y="52" width="120" height="48" rx="8"/>
+<text class="title" x="308" y="72" text-anchor="middle">midi.py</text>
+<text class="subtitle-svg" x="308" y="89" text-anchor="middle" style="font-size:11px">horloge, contrôles</text>
+<rect class="box-purple" x="378" y="52" width="120" height="48" rx="8"/>
+<text class="title" x="438" y="72" text-anchor="middle">LM Studio</text>
+<text class="subtitle-svg" x="438" y="89" text-anchor="middle">LLM local</text>
+<rect class="box-purple" x="508" y="52" width="120" height="48" rx="8"/>
+<text class="title" x="568" y="72" text-anchor="middle">listener.py</text>
+<text class="subtitle-svg" x="568" y="89" text-anchor="middle">Whisper</text>
+<rect class="box-purple" x="248" y="110" width="185" height="48" rx="8"/>
+<text class="title" x="340" y="130" text-anchor="middle">board / monitor</text>
+<text class="subtitle-svg" x="340" y="147" text-anchor="middle">projecteur, opération</text>
+<rect class="box-purple" x="443" y="110" width="185" height="48" rx="8"/>
+<text class="title" x="535" y="130" text-anchor="middle">spacewar.py</text>
+<text class="subtitle-svg" x="535" y="147" text-anchor="middle">arbitre du jeu</text>
+
+<rect class="box" x="40" y="108" width="150" height="62" rx="8"/>
+<text class="title" x="115" y="132" text-anchor="middle">Écrans Pi ×3</text>
+<text class="subtitle-svg" x="115" y="150" text-anchor="middle">Technocompost</text>
+
+<line class="arrow" x1="435" y1="170" x2="435" y2="198" marker-end="url(#arrow1f)"/>
+<line class="arrow" x1="115" y1="200" x2="115" y2="172" marker-end="url(#arrow1f)"/>
+
+<rect class="box-amber" x="40" y="200" width="600" height="46" rx="8"/>
+<text class="title" x="340" y="220" text-anchor="middle">OSC en diffusion UDP</text>
+<text class="subtitle-svg" x="340" y="237" text-anchor="middle">horloge · palettes · contrôles · battement de cœur toutes les 4 s</text>
+
+<line class="arrow" x1="94" y1="246" x2="94" y2="278" marker-end="url(#arrow1f)"/>
+<line class="arrow" x1="217" y1="246" x2="217" y2="278" marker-end="url(#arrow1f)"/>
+<line class="arrow" x1="340" y1="246" x2="340" y2="278" marker-end="url(#arrow1f)"/>
+<line class="arrow" x1="463" y1="246" x2="463" y2="278" marker-end="url(#arrow1f)"/>
+<line class="arrow" x1="586" y1="246" x2="586" y2="278" marker-end="url(#arrow1f)"/>
+
+<rect class="box-teal" x="40" y="280" width="108" height="86" rx="10"/>
+<text class="title" x="94" y="306" text-anchor="middle">choir-00</text>
+<text class="subtitle-svg" x="94" y="326" text-anchor="middle">synth · voix</text>
+<text class="subtitle-svg" x="94" y="344" text-anchor="middle" style="font-size:11px">visage · oreille</text>
+<rect class="box-teal" x="163" y="280" width="108" height="86" rx="10"/>
+<text class="title" x="217" y="306" text-anchor="middle">choir-01</text>
+<text class="subtitle-svg" x="217" y="326" text-anchor="middle">synth · voix</text>
+<text class="subtitle-svg" x="217" y="344" text-anchor="middle" style="font-size:11px">visage · oreille</text>
+<rect class="box-teal" x="286" y="280" width="108" height="86" rx="10"/>
+<text class="title" x="340" y="306" text-anchor="middle">choir-02</text>
+<text class="subtitle-svg" x="340" y="326" text-anchor="middle">synth · voix</text>
+<text class="subtitle-svg" x="340" y="344" text-anchor="middle" style="font-size:11px">visage · oreille</text>
+<rect class="box-teal" x="409" y="280" width="108" height="86" rx="10"/>
+<text class="title" x="463" y="306" text-anchor="middle">choir-03</text>
+<text class="subtitle-svg" x="463" y="326" text-anchor="middle">synth · voix</text>
+<text class="subtitle-svg" x="463" y="344" text-anchor="middle" style="font-size:11px">visage · oreille</text>
+<rect class="box-teal" x="532" y="280" width="108" height="86" rx="10"/>
+<text class="title" x="586" y="306" text-anchor="middle">choir-04</text>
+<text class="subtitle-svg" x="586" y="326" text-anchor="middle">synth · voix</text>
+<text class="subtitle-svg" x="586" y="344" text-anchor="middle" style="font-size:11px">visage · oreille</text>
+</svg>
+<figcaption>Un seul bus de diffusion pour tous les appareils</figcaption>
+</div>
+
+<h2>Sur le portable</h2>
+<p><code>show.sh</code> lance tout dans une session tmux et garde chaque programme en marche (un Ctrl-C
+redémarre un programme, deux l'arrêtent).</p>
+<table>
+  <tr><th>Programme</th><th>Rôle</th></tr>
+  <tr><td><code>midi.py</code></td><td>Lit le nanoKONTROL2, fait tourner l'horloge commune, envoie palettes et contrôles, le battement de cœur, un boucleur de gestes et le labo de batterie</td></tr>
+  <tr><td>LM Studio</td><td>Un petit modèle de langage local (Qwen 3.5, 4B) qui écrit chaque ligne chantée et chaque couplet</td></tr>
+  <tr><td><code>listener.py</code></td><td>Écoute la salle par les micros des téléphones et la transcrit avec Whisper, pour que le chœur réponde au public</td></tr>
+  <tr><td><code>board.py</code></td><td>Les visages de tous les téléphones côte à côte, pour un projecteur</td></tr>
+  <tr><td><code>monitor.py</code></td><td>Le bus en texte ; l'opérateur ou l'opératrice peut écrire au chœur</td></tr>
+  <tr><td><code>spacewar.py</code></td><td>L'arbitre de la palette Spacewar!, où les téléphones pilotent des vaisseaux</td></tr>
+</table>
+
+<h2>Sur chaque téléphone</h2>
+<p>Quatre programmes tournent dans Termux, chacun dans sa propre boucle de redémarrage :</p>
+<table>
+  <tr><th>Programme</th><th>Rôle</th></tr>
+  <tr><td><code>synth.py</code></td><td>L'instrument : un synthétiseur écrit avec numpy/scipy, envoyé au haut-parleur par blocs de 11,6 ms. Boîte à rythmes à six kits, moteur de glitch (BREAK), chansons, bourdons. Les sons se construisent dans un fil d'arrière-plan, jamais sur le chemin audio, et l'audio tourne sur les cœurs rapides du processeur</td></tr>
+  <tr><td><code>agent.py</code></td><td>La voix : demande au modèle du portable une ligne dans la voix de son personnage, la vérifie (répétitions, refus, filtre de mots privé), la fait dire par eSpeak et la confie au synthétiseur</td></tr>
+  <tr><td><code>face.py</code></td><td>L'écran : couleurs de la palette, respiration, karaoké des mots chantés, glitchs qui brouillent le texte, cockpits de Spacewar!</td></tr>
+  <tr><td><code>ear.py</code></td><td>Le micro, envoyé au portable seulement dans les palettes qui écoutent</td></tr>
+</table>
+
+<div class="diagram">
+<svg width="100%" viewBox="0 0 680 410" role="img">
+<title>L'intérieur d'un téléphone</title>
+<desc>Chaque téléphone reçoit le bus OSC. Son programme de voix confie les phrases rendues à son synthétiseur, qui joue par le haut-parleur ; son programme de visage dessine à l'écran ; son programme d'oreille envoie le micro au listener du portable.</desc>
+<defs>
+<marker id="arrow2f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect class="box-amber" x="80" y="20" width="400" height="44" rx="8"/>
+<text class="title" x="280" y="40" text-anchor="middle">Bus OSC</text>
+<text class="subtitle-svg" x="280" y="56" text-anchor="middle">du portable et des autres téléphones</text>
+
+<line class="arrow" x1="280" y1="64" x2="280" y2="96" marker-end="url(#arrow2f)"/>
+
+<rect class="box-teal" x="60" y="98" width="440" height="290" rx="20"/>
+<text class="title" x="280" y="122" text-anchor="middle">Un téléphone (Termux)</text>
+
+<rect class="box-purple" x="90" y="140" width="170" height="90" rx="12"/>
+<text class="title" x="175" y="166" text-anchor="middle">agent.py</text>
+<text class="subtitle-svg" x="175" y="186" text-anchor="middle">la voix</text>
+<text class="subtitle-svg" x="175" y="204" text-anchor="middle">lignes LLM, eSpeak</text>
+
+<rect class="box-purple" x="300" y="140" width="170" height="90" rx="12"/>
+<text class="title" x="385" y="166" text-anchor="middle">synth.py</text>
+<text class="subtitle-svg" x="385" y="186" text-anchor="middle">l'instrument</text>
+<text class="subtitle-svg" x="385" y="204" text-anchor="middle" style="font-size:11px">batteries, chansons, BREAK</text>
+
+<rect class="box-purple" x="90" y="266" width="170" height="90" rx="12"/>
+<text class="title" x="175" y="292" text-anchor="middle">face.py</text>
+<text class="subtitle-svg" x="175" y="312" text-anchor="middle">l'écran</text>
+<text class="subtitle-svg" x="175" y="330" text-anchor="middle">couleurs, karaoké</text>
+
+<rect class="box-purple" x="300" y="266" width="170" height="90" rx="12"/>
+<text class="title" x="385" y="292" text-anchor="middle">ear.py</text>
+<text class="subtitle-svg" x="385" y="312" text-anchor="middle">le micro</text>
+<text class="subtitle-svg" x="385" y="330" text-anchor="middle">palettes à l'écoute</text>
+
+<line class="arrow" x1="260" y1="185" x2="298" y2="185" marker-end="url(#arrow2f)"/>
+
+<rect class="box-amber" x="530" y="160" width="130" height="50" rx="8"/>
+<text class="title" x="595" y="181" text-anchor="middle">Haut-parleur</text>
+<text class="subtitle-svg" x="595" y="198" text-anchor="middle">PulseAudio</text>
+<line class="arrow" x1="470" y1="185" x2="528" y2="185" marker-end="url(#arrow2f)"/>
+
+<rect class="box-coral" x="530" y="286" width="130" height="50" rx="8"/>
+<text class="title" x="595" y="307" text-anchor="middle">Portable</text>
+<text class="subtitle-svg" x="595" y="324" text-anchor="middle">listener.py</text>
+<line class="arrow" x1="470" y1="311" x2="528" y2="311" marker-end="url(#arrow2f)"/>
+</svg>
+<figcaption>Les quatre programmes d'un téléphone</figcaption>
+</div>
+
+<h3>Un tour chanté</h3>
+
+<div class="diagram">
+<svg width="100%" viewBox="0 0 680 460" role="img">
+<title>Un tour chanté</title>
+<desc>Le contexte arrive sur le bus, la voix du téléphone demande une ligne au modèle de langage local, la vérifie, la fait dire par eSpeak, et le synthétiseur la chante sur le temps pendant que le visage affiche les mots ; les autres téléphones l'entendent et répondent.</desc>
+<defs>
+<marker id="arrow3f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect class="box" x="240" y="20" width="200" height="56" rx="8"/>
+<text class="title" x="340" y="42" text-anchor="middle">Contexte</text>
+<text class="subtitle-svg" x="340" y="60" text-anchor="middle">Palette, horloge, autres voix</text>
+
+<line class="arrow" x1="340" y1="76" x2="340" y2="98" marker-end="url(#arrow3f)"/>
+
+<rect class="box-coral" x="240" y="100" width="200" height="56" rx="8"/>
+<text class="title" x="340" y="122" text-anchor="middle">Demande au LLM local</text>
+<text class="subtitle-svg" x="340" y="140" text-anchor="middle">Une ligne, voix du personnage</text>
+
+<line class="arrow" x1="340" y1="156" x2="340" y2="178" marker-end="url(#arrow3f)"/>
+
+<rect class="box-purple" x="240" y="180" width="200" height="56" rx="8"/>
+<text class="title" x="340" y="202" text-anchor="middle">Vérification</text>
+<text class="subtitle-svg" x="340" y="220" text-anchor="middle">Répétitions, refus, filtre</text>
+
+<line class="arrow" x1="340" y1="236" x2="340" y2="258" marker-end="url(#arrow3f)"/>
+
+<rect class="box-teal" x="240" y="260" width="200" height="56" rx="8"/>
+<text class="title" x="340" y="282" text-anchor="middle">Rendu par eSpeak</text>
+<text class="subtitle-svg" x="340" y="300" text-anchor="middle">La voix du personnage</text>
+
+<line class="arrow" x1="340" y1="316" x2="340" y2="338" marker-end="url(#arrow3f)"/>
+
+<rect class="box-amber" x="240" y="340" width="200" height="56" rx="8"/>
+<text class="title" x="340" y="362" text-anchor="middle">Chant sur le temps</text>
+<text class="subtitle-svg" x="340" y="380" text-anchor="middle">Le visage affiche les mots</text>
+
+<text class="cycle-note" x="340" y="420" text-anchor="middle">↻ les autres téléphones l'entendent, et le tour suivant commence</text>
+</svg>
+<figcaption>Le tour d'une voix, du contexte au chant</figcaption>
+</div>
+
+<ol>
+  <li><strong>Contexte :</strong> la palette, l'horloge et ce que les autres téléphones viennent de chanter
+  arrivent sur le bus.</li>
+  <li><strong>Demande :</strong> <code>agent.py</code> demande à LM Studio une courte ligne dans la voix de son
+  personnage. L'appel s'exécute à part : le téléphone continue d'obéir au contrôleur pendant que le modèle
+  réfléchit, et une réponse tardive est abandonnée.</li>
+  <li><strong>Vérification :</strong> répétitions, refus, textes trop longs et mots filtrés sont rejetés.</li>
+  <li><strong>Rendu :</strong> eSpeak transforme la ligne en son, dans la voix du personnage.</li>
+  <li><strong>Chant :</strong> <code>synth.py</code> la chante sur le temps, colorée par la palette, pendant que
+  <code>face.py</code> affiche les mots. Les autres téléphones l'entendent, et le tour suivant commence.</li>
+</ol>
+
+<h2>Palettes</h2>
+<p>Une palette est une entrée de <code>score.json</code> : batteries ou bourdons, comportement des voix,
+couleurs, phrases. L'interprète les parcourt depuis le contrôleur.</p>
+<table>
+  <tr><th>Palette</th><th>Caractère</th></tr>
+  <tr><td>Tuning</td><td>Sinus en glissement ; aussi le <strong>labo de batterie</strong> (plus bas)</td></tr>
+  <tr><td>Midnight, Daisy</td><td>Chansons chantées par les cinq téléphones ; Daisy a des couplets écrits, des couplets hostiles et un mode « HAL »</td></tr>
+  <tr><td>Vampire</td><td>Une boîte à rythmes avec 13 ambiances de couleurs</td></tr>
+  <tr><td>Ceremony</td><td>Batteries polyrythmiques et lignes de basse</td></tr>
+  <tr><td>Spacewar!</td><td>Un jeu : les téléphones pilotent des vaisseaux, le portable arbitre, les écrans Pi montrent l'arène</td></tr>
+</table>
+<p>Des palettes expérimentales sont gardées à côté (conversation, chant, karaoké, sonneries…).</p>
+
+<h2>Le labo de batterie</h2>
+<p>
+Chaque son de batterie est décrit comme une donnée : un moteur (grosse caisse, tom basse, basse FM, cloche,
+claquement, charleston… 22 en tout) avec jusqu'à huit paramètres. Dans la palette Tuning, le bouton S d'une
+tranche ouvre la voix de batterie de ce téléphone : le potentiomètre 1 choisit le moteur, les huit faders le
+façonnent, R le joue, et un appui de 2 secondes l'enregistre dans un fichier de kit que chaque téléphone
+charge. Le même menu choisit ce que fait le fader de chaque voix en performance (hauteur, durée, timbre,
+rythme…) et une gamme pour le kit, parmi 57 gammes de nombreuses traditions : modes occidentaux,
+pentatoniques, gammes chinoises, japonaises, thaats indiens, maqams arabes en quarts de ton, gamelan, qenet
+éthiopiens, et d'autres — les accords traditionnels étant indiqués comme des approximations, avec leurs
+sources.
+</p>
+
+<h2>Fiabilité</h2>
+<p>Un spectacle en direct ne laisse pas de place à un redémarrage ; le système est donc conçu pour continuer de
+jouer :</p>
+<ul>
+  <li>Chaque programme survit à un message malformé, à une coupure réseau ou à une réponse étrange du
+  modèle.</li>
+  <li>Les téléphones et les programmes de contrôle redémarrés récupèrent tout l'état grâce au battement de
+  cœur.</li>
+  <li>Une trentaine de fichiers de tests hors ligne passent avant chaque déploiement : empreintes des sons de
+  batterie qui prouvent qu'une refonte n'a changé aucun échantillon, messages aléatoires, coupures réseau
+  simulées, tests de mémoire accélérés sur plusieurs heures.</li>
+  <li>Chaque téléphone note son bloc audio le plus lent toutes les 10 secondes ; la taille des journaux est
+  plafonnée.</li>
+</ul>
+
+<h2>Utilisation typique</h2>
+<pre><code>scripts/host/show.sh                # lance le côté portable (session tmux) et affiche le moniteur
+scripts/host/deploy-phones.sh       # tests, puis copie vers les cinq téléphones, redémarre et vérifie chacun
+tests/run.sh quick                  # les tests hors ligne (complets : tests/run.sh)</code></pre>
+<p>Un nouveau téléphone se configure avec <code>scripts/host/provision-phone.sh</code> (depuis le portable) et
+<code>scripts/phone/setup-termux.sh</code> (sur le téléphone).</p>
+
+</body>
+</html>
