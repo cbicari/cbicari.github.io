@@ -169,6 +169,7 @@
   footer.site { border-top: 1px solid var(--rule); padding: 32px 0 48px; margin-top: 24px; }
   footer.site p { color: var(--ink-muted); font-size: 14px; max-width: 60ch; }
   footer.site .contact { margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  footer.site p.credit { margin-top: 22px; font-size: 12.5px; color: var(--ink-faint); }
   footer.site .contact a { margin-right: 18px; text-decoration: none; border-bottom: 1px solid var(--copper); }
 
   /* ---------- mobile (all overrides live here, after every base rule they touch) ---------- */
@@ -1005,6 +1006,12 @@
       <a href="mailto:bicari.charles@gmail.com">bicari.charles@gmail.com</a>
       <a href="https://github.com/cbicari" target="_blank" rel="noopener">github.com/cbicari</a>
     </div>
+    <p class="credit">
+      <span data-lang="en">Background: after “Flor de Fuego” by <a href="https://flordefuego.github.io/" target="_blank" rel="noopener">Flor de Fuego</a>,
+      made with <a href="https://hydra.ojack.xyz/" target="_blank" rel="noopener">Hydra</a>, the live-coding video synth by Olivia Jack.</span>
+      <span data-lang="fr" hidden>Arrière-plan : d'après « Flor de Fuego » de <a href="https://flordefuego.github.io/" target="_blank" rel="noopener">Flor de Fuego</a>,
+      créé avec <a href="https://hydra.ojack.xyz/" target="_blank" rel="noopener">Hydra</a>, le synthé vidéo en live coding d'Olivia Jack.</span>
+    </p>
   </div>
 </footer>
 
@@ -1072,7 +1079,17 @@
 })();
 </script>
 
-<script src="assets/bg-canvas.js" defer></script>
+<script>
+// Background picker: Hydra "Flor de Fuego" by default; ?bg=initial (curve) or ?bg=tiles to compare.
+(function () {
+  var m = /[?&]bg=(initial|tiles|hydra)\b/.exec(location.search);
+  var files = { initial: 'assets/bg-canvas-initial.js', tiles: 'assets/bg-tiles.js', hydra: 'assets/bg-hydra.js' };
+  var sc = document.createElement('script');
+  sc.src = files[m ? m[1] : 'hydra'];
+  sc.defer = true;
+  document.body.appendChild(sc);
+})();
+</script>
 <script src="assets/i18n.js" defer></script>
 
 </body>
