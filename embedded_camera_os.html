@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embedded 360° camera OS &amp; software stack — system design overview</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1f2328; --muted: #57606a; --border: #d0d7de; --code-bg: #f6f8fa;
+    --accent-bg: #eef1fb;   --accent-border: #7f77dd;
+    --teal-bg: #e1f5ee;     --teal-border: #1d9e75;
+    --coral-bg: #faece7;    --coral-border: #d85a30;
+    --amber-bg: #faeeda;    --amber-border: #ba7517;
+    --gray-bg: #f1efe8;     --gray-border: #888780;
+  }
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg);
+    max-width: 880px; margin: 0 auto; padding: 40px 24px 80px; line-height: 1.6; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 44px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { font-size: 16px; margin-top: 28px; }
+  .subtitle { color: var(--muted); margin-top: 0; }
+  a { color: #0969da; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; font-size: 13px; vertical-align: top; }
+  th { background: var(--code-bg); }
+  code { background: var(--code-bg); padding: 2px 5px; border-radius: 4px; font-size: 90%; }
+  ul, ol { padding-left: 22px; }
+  .diagram { margin: 28px 0; }
+  .box { fill: var(--gray-bg); stroke: var(--gray-border); stroke-width: 1; }
+  .box-purple { fill: var(--accent-bg); stroke: var(--accent-border); stroke-width: 1; }
+  .box-teal { fill: var(--teal-bg); stroke: var(--teal-border); stroke-width: 1; }
+  .box-coral { fill: var(--coral-bg); stroke: var(--coral-border); stroke-width: 1; }
+  .box-amber { fill: var(--amber-bg); stroke: var(--amber-border); stroke-width: 1; }
+  .title { font-size: 13px; font-weight: 600; fill: var(--text); }
+  .subtitle-svg { font-size: 11px; fill: var(--muted); }
+  .layer { font-size: 11px; font-weight: 600; fill: var(--muted); letter-spacing: 0.04em; }
+  .arrow { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .note { font-size: 12px; fill: var(--muted); }
+  figcaption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .callout { background: var(--amber-bg); border: 1px solid var(--amber-border); border-radius: 6px; padding: 14px 18px; margin: 20px 0; font-size: 14.5px; }
+  .callout strong { display: block; margin-bottom: 4px; }
+  .callout.teal { background: var(--teal-bg); border-color: var(--teal-border); }
+  .callout.coral { background: var(--coral-bg); border-color: var(--coral-border); }
+
+  .doc-nav { max-width: 880px; margin: 0 auto 8px; padding: 14px 24px 0; font-size: 13.5px; }
+  .doc-nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid transparent; }
+  .doc-nav a:hover { color: #0969da; border-bottom-color: #0969da; }
+  @media (max-width: 600px) {
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-nav">
+  <a href="index.html">← Back to portfolio</a>
+</div>
+
+<h1>Embedded 360° camera: operating system &amp; software stack</h1>
+<p class="subtitle">System design overview — turning an embedded GPU module, two remote image sensors and an IMU
+into a camera that boots straight into a live, stitched 360° image</p>
+<p class="subtitle">Platform: NVIDIA Jetson Orin NX on a third-party carrier board, 2× GMSL-linked Sony IMX676
+sensors behind fisheye lenses, CAN IMU, SMBus smart batteries. Companion to the
+<a href="wearable_power_harness.html">power &amp; interconnect harness write-up</a>.</p>
+
+<h2>Purpose</h2>
+<p>
+The harness write-up covers how this system is powered and wired. This page covers what runs on it. A module
+like the Orin NX ships as a development kit: a desktop Linux, a long boot, and a person at a keyboard expected
+to start things. A camera worn during a live performance needs the opposite. It has to behave like an
+<em>appliance</em>:
+</p>
+<ul>
+  <li><strong>Power on, picture out.</strong> No login, no desktop, no operator action. A stitched 360° image
+  reaches the wireless video link about 20 seconds after power is applied.</li>
+  <li><strong>Survive the real world.</strong> A battery can be pulled, a cable can drop a frame, the enclosure
+  can heat up. None of these may leave the system in a state that needs a technician.</li>
+  <li><strong>Be adjustable without being touched.</strong> Exposure, gain and framing are set remotely
+  while the camera is worn.</li>
+  <li><strong>Report its own health.</strong> Whoever is watching the output must see battery charge and
+  temperatures without a separate tool.</li>
+</ul>
+<p>
+Almost none of this comes for free from the vendor's stock image. The work described here is the layer
+between the silicon and the show: board support, a purpose-built operating system image, the real-time image
+pipeline, and the measurement tooling that proved each change.
+</p>
+
+<h2>The stack, layer by layer</h2>
+<div class="diagram">
+<svg width="100%" viewBox="0 0 780 470" role="img">
+<title>Software stack</title>
+<desc>Five layers from bottom to top: hardware, board support, operating system image, runtime, and show logic. Each layer lists its main building blocks.</desc>
+
+<text class="layer" x="20" y="38">SHOW LOGIC</text>
+<rect class="box-coral" x="150" y="14" width="190" height="52" rx="8"/>
+<text class="title" x="245" y="36" text-anchor="middle">Stitching shader</text>
+<text class="subtitle-svg" x="245" y="53" text-anchor="middle">2 fisheyes → 360° image</text>
+<rect class="box-coral" x="355" y="14" width="190" height="52" rx="8"/>
+<text class="title" x="450" y="36" text-anchor="middle">Remote control (OSC)</text>
+<text class="subtitle-svg" x="450" y="53" text-anchor="middle">exposure, gain, framing…</text>
+<rect class="box-coral" x="560" y="14" width="200" height="52" rx="8"/>
+<text class="title" x="660" y="36" text-anchor="middle">Status band</text>
+<text class="subtitle-svg" x="660" y="53" text-anchor="middle">batteries, temperatures</text>
+
+<text class="layer" x="20" y="128">RUNTIME</text>
+<rect class="box-purple" x="150" y="104" width="610" height="52" rx="8"/>
+<text class="title" x="455" y="126" text-anchor="middle">Media runtime, full-screen on the GPU (no X, no desktop)</text>
+<text class="subtitle-svg" x="455" y="143" text-anchor="middle">camera capture · GPU decode · shader graph · display output · OSC server · device I/O</text>
+
+<text class="layer" x="20" y="218">OS IMAGE</text>
+<rect class="box-teal" x="150" y="194" width="140" height="52" rx="8"/>
+<text class="title" x="220" y="216" text-anchor="middle">Yocto build</text>
+<text class="subtitle-svg" x="220" y="233" text-anchor="middle">custom layer</text>
+<rect class="box-teal" x="305" y="194" width="140" height="52" rx="8"/>
+<text class="title" x="375" y="216" text-anchor="middle">Boot orchestration</text>
+<text class="subtitle-svg" x="375" y="233" text-anchor="middle">systemd services</text>
+<rect class="box-teal" x="460" y="194" width="140" height="52" rx="8"/>
+<text class="title" x="530" y="216" text-anchor="middle">RAM-resident root</text>
+<text class="subtitle-svg" x="530" y="233" text-anchor="middle">storage left idle</text>
+<rect class="box-teal" x="615" y="194" width="145" height="52" rx="8"/>
+<text class="title" x="687" y="216" text-anchor="middle">Network &amp; buses</text>
+<text class="subtitle-svg" x="687" y="233" text-anchor="middle">Wi-Fi AP, CAN</text>
+
+<text class="layer" x="20" y="308">BOARD SUPPORT</text>
+<rect class="box-amber" x="150" y="284" width="190" height="52" rx="8"/>
+<text class="title" x="245" y="306" text-anchor="middle">Vendor BSP (L4T)</text>
+<text class="subtitle-svg" x="245" y="323" text-anchor="middle">kernel, GPU, bootloader</text>
+<rect class="box-amber" x="355" y="284" width="190" height="52" rx="8"/>
+<text class="title" x="450" y="306" text-anchor="middle">Carrier adaptation</text>
+<text class="subtitle-svg" x="450" y="323" text-anchor="middle">device tree, kernel config</text>
+<rect class="box-amber" x="560" y="284" width="200" height="52" rx="8"/>
+<text class="title" x="660" y="306" text-anchor="middle">Camera drivers</text>
+<text class="subtitle-svg" x="660" y="323" text-anchor="middle">SerDes links, sensor sync</text>
+
+<text class="layer" x="20" y="398">HARDWARE</text>
+<rect class="box" x="150" y="374" width="610" height="52" rx="8"/>
+<text class="title" x="455" y="396" text-anchor="middle">Orin NX · carrier board · 2× GMSL sensor heads · CAN IMU · smart batteries · NVMe · Wi-Fi</text>
+<text class="subtitle-svg" x="455" y="413" text-anchor="middle">see the harness write-up for power and interconnect</text>
+
+<line class="arrow" x1="455" y1="374" x2="455" y2="338" marker-end="url(#s1)"/>
+<line class="arrow" x1="455" y1="284" x2="455" y2="248" marker-end="url(#s1)"/>
+<line class="arrow" x1="455" y1="194" x2="455" y2="158" marker-end="url(#s1)"/>
+<line class="arrow" x1="455" y1="104" x2="455" y2="68" marker-end="url(#s1)"/>
+<defs><marker id="s1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<text class="note" x="455" y="452" text-anchor="middle">Every layer from board support up is built from source in one reproducible build</text>
+</svg>
+<figcaption>Each layer only relies on the one beneath it. The show logic never needs to know which carrier board it runs on</figcaption>
+</div>
+
+<h2>Why a custom OS image instead of the stock one</h2>
+<p>
+The vendor's Ubuntu-based image is the natural starting point and was used for early experiments. It is the
+wrong thing to ship: it boots to a desktop, carries thousands of packages that are never used, runs update and
+indexing services in the background, and can only be reproduced by repeating a sequence of manual steps.
+</p>
+<p>
+The camera instead runs an image built with <strong>Yocto</strong>, on top of the community-maintained
+NVIDIA board support layers. All project-specific work lives in a single custom layer: recipes for the
+camera drivers, the media runtime, the boot services and configuration. That gives three properties the stock
+image can't:
+</p>
+<ul>
+  <li><strong>Reproducible.</strong> The image is rebuilt from source code under version control. A second
+  camera receives the identical image, and any past release can be rebuilt.</li>
+  <li><strong>Minimal.</strong> The root filesystem is about 1.2 GB and contains only what the show needs. That
+  small size later made it possible to run the whole system from RAM.</li>
+  <li><strong>Variants from one source.</strong> Several images are built from the same recipes and differ only in what
+  starts at boot:</li>
+</ul>
+<table>
+  <tr><th>Image variant</th><th>Boots into</th><th>Used for</th></tr>
+  <tr><td>Bring-up</td><td>A shell, with ssh, CAN and display drivers</td><td>Validating a new carrier board, bus by bus</td></tr>
+  <tr><td>Development</td><td>A desktop with the media runtime's editor and debugging tools</td><td>Writing and tuning the image pipeline</td></tr>
+  <tr><td>Show</td><td>The media runtime, full screen, no desktop, with ssh and the Wi-Fi access point still reachable</td><td>What the camera actually runs</td></tr>
+</table>
+
+<h2>Board bring-up: making a third-party carrier work</h2>
+<p>
+The Orin NX module plugs into a carrier board, which provides the connectors. A carrier other than NVIDIA's
+reference kit means that the vendor's board description is wrong in many small ways: which pins are CAN,
+which bus the fan controller sits on, which kernel options the board needs. Bring-up was done one bus at a time,
+each with its own minimal test before moving on:
+</p>
+<ul>
+  <li><strong>CAN:</strong> validated with the IMU on the bench before it went into the harness. The finding
+  that shaped the harness design (the bus only works reliably with a 120 Ω terminator at each end) came from
+  this step.</li>
+  <li><strong>Camera links:</strong> each sensor head is a serializer/deserializer (SerDes) link over coax. The two
+  sensors are hardware-synchronised: one is the timing master and the other follows it, so both exposures
+  happen at the same moment. That matters for stitching anything that moves.</li>
+  <li><strong>Telemetry:</strong> battery state over SMBus, temperatures of the SoC and of the NVMe drive
+  (enabled in the kernel configuration for this purpose), and fan speed.</li>
+</ul>
+<div class="callout">
+<strong>Isolating a hardware fault by substitution</strong>
+When a second unit's camera chain failed, the fault was isolated by swapping one component at a time between
+a known-good link and the failing one (serializer, coax, sensor, flex cable, power, sync cable) until only one
+part followed the failure. It turned out to be one dead serializer, plus one sensor connector that only needed cleaning.
+Logs alone could not have told those two apart, because both looked like "camera not detected".
+</div>
+
+<h2>Boot sequence: deterministic from power-on to picture</h2>
+<div class="diagram">
+<svg width="100%" viewBox="0 0 780 200" role="img">
+<title>Boot sequence</title>
+<desc>Power on, UEFI firmware, kernel and initramfs, root filesystem copied into RAM, systemd services, wait for both camera sensors, media runtime starts, image on the wireless link about 20 seconds after power-on.</desc>
+<defs><marker id="b1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="box" x="10" y="30" width="110" height="56" rx="8"/>
+<text class="title" x="65" y="54" text-anchor="middle">UEFI</text>
+<text class="subtitle-svg" x="65" y="71" text-anchor="middle">patched launcher</text>
+<rect class="box-amber" x="140" y="30" width="110" height="56" rx="8"/>
+<text class="title" x="195" y="54" text-anchor="middle">Kernel</text>
+<text class="subtitle-svg" x="195" y="71" text-anchor="middle">+ initramfs</text>
+<rect class="box-teal" x="270" y="30" width="110" height="56" rx="8"/>
+<text class="title" x="325" y="54" text-anchor="middle">Root → RAM</text>
+<text class="subtitle-svg" x="325" y="71" text-anchor="middle">copy, then switch</text>
+<rect class="box-teal" x="400" y="30" width="110" height="56" rx="8"/>
+<text class="title" x="455" y="54" text-anchor="middle">Services</text>
+<text class="subtitle-svg" x="455" y="71" text-anchor="middle">Wi-Fi, CAN, ssh</text>
+<rect class="box-coral" x="530" y="30" width="110" height="56" rx="8"/>
+<text class="title" x="585" y="54" text-anchor="middle">Wait</text>
+<text class="subtitle-svg" x="585" y="71" text-anchor="middle">both sensors ready</text>
+<rect class="box-purple" x="660" y="30" width="110" height="56" rx="8"/>
+<text class="title" x="715" y="54" text-anchor="middle">Runtime</text>
+<text class="subtitle-svg" x="715" y="71" text-anchor="middle">picture out</text>
+<line class="arrow" x1="120" y1="58" x2="138" y2="58" marker-end="url(#b1)"/>
+<line class="arrow" x1="250" y1="58" x2="268" y2="58" marker-end="url(#b1)"/>
+<line class="arrow" x1="380" y1="58" x2="398" y2="58" marker-end="url(#b1)"/>
+<line class="arrow" x1="510" y1="58" x2="528" y2="58" marker-end="url(#b1)"/>
+<line class="arrow" x1="640" y1="58" x2="658" y2="58" marker-end="url(#b1)"/>
+<line class="arrow" x1="10" y1="130" x2="768" y2="130" marker-end="url(#b1)"/>
+<text class="note" x="10" y="152">power on</text>
+<text class="note" x="768" y="152" text-anchor="end">≈ 20 s</text>
+<text class="note" x="325" y="110" text-anchor="middle">fallback: boot from disk</text>
+<text class="note" x="585" y="110" text-anchor="middle">closes a startup race</text>
+</svg>
+<figcaption>Every step either succeeds or falls back to a known state. None of them waits for a person</figcaption>
+</div>
+<p>
+Each stage was there to fix a real failure mode found during testing:
+</p>
+<ul>
+  <li><strong>Waiting for both sensors.</strong> At first the media runtime sometimes started a fraction of a
+  second before the camera drivers had registered both sensors. The picture still appeared, but remote
+  exposure and gain control silently did nothing until a restart. A small boot service now holds the runtime
+  back until both camera devices exist. The bug went away for good, rather than only becoming less frequent.</li>
+  <li><strong>Root filesystem in RAM.</strong> Explained in the next section.</li>
+  <li><strong>Patched UEFI launcher.</strong> Explained in the callout below.</li>
+</ul>
+<div class="callout coral">
+<strong>A firmware bug that only shows up on the fourth reboot</strong>
+The vendor's UEFI boot launcher keeps a boot-attempt counter meant for A/B (dual-partition) update schemes. On a
+single-partition system it still counted down on every warm reboot and never reset. After three restarts
+without a full power cut, the camera refused to boot and stopped at a firmware shell. Every image built up to
+that point had this problem. It had stayed hidden because testing usually involved power cycles. The fix is
+a small patch to the bootloader, carried in the project's own layer, that disables the counter when no A/B
+scheme is configured. It was then verified across repeated warm reboots, maintenance cycles and power cuts.
+</div>
+
+<h2>Storage as a thermal component: running from RAM</h2>
+<p>
+Thermal testing inside the closed enclosure gave an unexpected answer. The first part to reach its limit was the
+NVMe drive, not the processor. The drive's critical temperature (≈ 85 °C) is far below the SoC's (≈ 105 °C),
+and it sits right next to the Wi-Fi card. Moreover, the drive heats up from the enclosure air even when it is
+doing almost nothing.
+</p>
+<p>
+Because the image is small, the solution was to stop depending on the drive once the system has booted:
+</p>
+<ul>
+  <li>An early-boot hook (in the initramfs) copies the whole root filesystem into RAM and boots from that
+  copy. The drive is then unmounted and stays idle for the rest of the show. If the copy fails for any reason,
+  the system simply boots from the drive as usual.</li>
+  <li>Nothing the show writes needs to survive a power cut, so a pulled battery cannot corrupt the
+  filesystem. A power cut is now always a clean restart.</li>
+  <li>A <strong>maintenance mode</strong> switches the next boot back to the drive, so that updates and
+  configuration changes persist. Switching back to show mode is one command.</li>
+  <li>The very first boot after a fresh install always runs from the drive, so per-unit identity (such as
+  the ssh host key) is generated once and stays stable, instead of changing at every boot from RAM.</li>
+</ul>
+
+<h2>The image pipeline</h2>
+<div class="diagram">
+<svg width="100%" viewBox="0 0 780 250" role="img">
+<title>Image pipeline</title>
+<desc>Two synchronised sensors send raw frames to the GPU, which decodes them and runs a stitching shader that uses the IMU orientation, a fail-safe hold and the status band, then outputs to the display and the wireless transmitter.</desc>
+<defs><marker id="p1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="box" x="10" y="20" width="150" height="52" rx="8"/>
+<text class="title" x="85" y="42" text-anchor="middle">Sensor A (master)</text>
+<text class="subtitle-svg" x="85" y="59" text-anchor="middle">raw Bayer, fisheye</text>
+<rect class="box" x="10" y="100" width="150" height="52" rx="8"/>
+<text class="title" x="85" y="122" text-anchor="middle">Sensor B (follower)</text>
+<text class="subtitle-svg" x="85" y="139" text-anchor="middle">same exposure instant</text>
+<rect class="box-amber" x="200" y="60" width="140" height="52" rx="8"/>
+<text class="title" x="270" y="82" text-anchor="middle">GPU decode</text>
+<text class="subtitle-svg" x="270" y="99" text-anchor="middle">raw → colour</text>
+<rect class="box-coral" x="380" y="60" width="180" height="52" rx="8"/>
+<text class="title" x="470" y="82" text-anchor="middle">Stitching shader</text>
+<text class="subtitle-svg" x="470" y="99" text-anchor="middle">lens model, seam blend</text>
+<rect class="box-purple" x="600" y="60" width="170" height="52" rx="8"/>
+<text class="title" x="685" y="82" text-anchor="middle">Display output</text>
+<text class="subtitle-svg" x="685" y="99" text-anchor="middle">→ wireless video TX</text>
+<rect class="box-teal" x="200" y="180" width="140" height="52" rx="8"/>
+<text class="title" x="270" y="202" text-anchor="middle">CAN IMU</text>
+<text class="subtitle-svg" x="270" y="219" text-anchor="middle">orientation</text>
+<rect class="box-teal" x="380" y="180" width="180" height="52" rx="8"/>
+<text class="title" x="470" y="202" text-anchor="middle">Fail-safe + status</text>
+<text class="subtitle-svg" x="470" y="219" text-anchor="middle">hold/fade, health band</text>
+<rect class="box-teal" x="600" y="180" width="170" height="52" rx="8"/>
+<text class="title" x="685" y="202" text-anchor="middle">OSC over Wi-Fi</text>
+<text class="subtitle-svg" x="685" y="219" text-anchor="middle">remote adjustments</text>
+<line class="arrow" x1="160" y1="46" x2="198" y2="78" marker-end="url(#p1)"/>
+<line class="arrow" x1="160" y1="126" x2="198" y2="96" marker-end="url(#p1)"/>
+<line class="arrow" x1="340" y1="86" x2="378" y2="86" marker-end="url(#p1)"/>
+<line class="arrow" x1="560" y1="86" x2="598" y2="86" marker-end="url(#p1)"/>
+<line class="arrow" x1="300" y1="180" x2="420" y2="114" marker-end="url(#p1)"/>
+<line class="arrow" x1="470" y1="180" x2="470" y2="114" marker-end="url(#p1)"/>
+<line class="arrow" x1="640" y1="180" x2="520" y2="114" marker-end="url(#p1)"/>
+</svg>
+<figcaption>Everything after capture runs on the GPU. The CPU mostly moves data between steps</figcaption>
+</div>
+<p>
+The two fisheye images are merged into a single equirectangular 360° frame by a fragment shader running inside
+the media runtime. The shader applies each lens's calibrated projection model, blends the seam between the two
+lenses, and can lock the horizon using the IMU's orientation so the image stays level while the wearer moves.
+Two behaviours were designed specifically for live use:
+</p>
+<ul>
+  <li><strong>Graceful degradation.</strong> If a camera link drops frames, the output never goes black or
+  shows garbage. It holds the last good image for about a second, then fades back to live once frames return.
+  A test tool forces these dropouts on demand, so this behaviour can be checked before every release
+  instead of waiting for a real failure.</li>
+  <li><strong>Built-in health display.</strong> A thin status band along the bottom of the image shows battery
+  charge and temperature for each pack, plus CPU, GPU and storage temperatures. Each value turns amber, then
+  red, at thresholds set from the measured limits of each component. The person watching the video feed sees
+  a problem coming without needing any other screen.</li>
+</ul>
+
+<h3>Remote control</h3>
+<p>
+The camera runs its own Wi-Fi access point and listens for <strong>OSC</strong> messages. OSC is the standard
+control protocol in live-performance software, so any show-control system can drive the camera without a
+custom integration. The parameters fall into two groups:
+</p>
+<table>
+  <tr><th>Group</th><th>Examples</th><th>Path</th></tr>
+  <tr><td>Sensor settings</td><td>exposure, analogue gain, conversion gain, black level</td><td>Written to both sensors' driver controls at once, so the two halves of the image always match</td></tr>
+  <tr><td>Image settings</td><td>framing rotation, horizon lock, stitch distance</td><td>Shader parameters, applied on the next frame</td></tr>
+</table>
+<p>
+Each parameter is covered by an automated test script. It sends each sensor value and reads it back from both
+sensors' drivers over ssh, then restores the original values. The image settings are checked with a guided
+pass where an operator confirms what changes on screen.
+</p>
+
+<h2>Performance and thermals: measure on the target</h2>
+<p>
+The GPU was close to saturation, and inside the enclosure every watt became heat. Optimisation was therefore treated as
+a measurement problem first. A small sampling tool records GPU load, per-rail power, every temperature
+sensor and fan speed once per second over ssh. It can also lock the GPU clock, because load percentages measured
+at different clock speeds cannot be compared. Every shader change was measured in A/B runs under the same conditions,
+and every run was repeated to know the noise.
+</p>
+<table>
+  <tr><th>Change</th><th>Effect (measured on the camera)</th></tr>
+  <tr><td>Shader rework: fewer texture reads per pixel, early exits for pixels outside the image, a cheaper path where only one lens contributes</td><td>GPU busy time −25% at a fixed clock; about −1.2 W at a fixed clock and about −2 W in real conditions, where the GPU can then run at a lower frequency</td></tr>
+  <tr><td>Candidate optimisations that looked good on paper</td><td>Several were measured and rejected: one made power <em>worse</em> on this GPU, others saved less than the measurement noise</td></tr>
+  <tr><td>Ventilated enclosure cover (designed with the enclosure designer, based on these measurements)</td><td>Temperatures now plateau below every component's warning threshold, instead of climbing steadily toward shutdown</td></tr>
+</table>
+<div class="callout teal">
+<strong>A desktop GPU is not a model of an embedded one</strong>
+Profiling the same shader on a desktop GPU was fast and convenient, but it ranked the variants differently
+from the embedded GPU. A change that was clearly worse on the desktop turned out to be neutral or slightly better on the
+camera. From then on, a change was only accepted on the basis of measurements taken on the camera itself.
+</div>
+
+<h2>Development workflow</h2>
+<ul>
+  <li><strong>Build host and flashing.</strong> Images are built on a dedicated workstation and flashed over
+  USB with the vendor's recovery mode. One build produces a single archive that is used to flash every unit.</li>
+  <li><strong>Everything in version control.</strong> The custom layer, the media runtime's show files, the
+  shader, the bootloader patch and all test tools live in one repository. Changes go through merge requests,
+  and the show file that opens at boot is versioned like code, so a release can be traced back to its exact source.</li>
+  <li><strong>Tools that ship with the system.</strong> The OSC test, the GPU and power sampler, and the
+  dropout injector all run from a laptop on the camera's Wi-Fi with no installation. The same checks can be
+  repeated in the field.</li>
+  <li><strong>Operator documentation.</strong> A short bilingual operator guide (setup, status band, remote
+  control, known limitations) is updated with each release.</li>
+</ul>
+
+<h2>Design principles, in summary</h2>
+<ul>
+  <li><strong>An appliance boots into its job.</strong> Each boot stage either succeeds or falls back to a known
+  state, and none of them needs a person.</li>
+  <li><strong>Remove the cause, not the symptom.</strong> The startup race was fixed by waiting for the condition the runtime needs,
+  not by adding delays. The boot counter was fixed by disabling it, not by power-cycling around it.</li>
+  <li><strong>Treat every component as a thermal component.</strong> The storage drive, not the processor,
+  limited operating time. The fix was partly software (run from RAM) and partly mechanical (ventilation).</li>
+  <li><strong>Measure on the target, with a method.</strong> Fixed clocks, repeated runs, the same conditions.
+  Several plausible optimisations failed that test.</li>
+  <li><strong>Plan the failure modes users will see.</strong> A dropped camera link freezes and fades back,
+  and the health readout lives inside the image itself.</li>
+</ul>
+
+</body>
+</html>

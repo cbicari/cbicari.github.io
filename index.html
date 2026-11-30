@@ -113,6 +113,7 @@
   @media (prefers-reduced-motion: reduce) { .console-lines .line { transition: none; opacity: 1; transform: none; } }
 
   /* ---------- approach ---------- */
+  .hero .approach-text { margin-top: 18px; }
   .approach { padding: 40px 0 8px; border-top: 1px solid var(--rule); }
   .approach p { max-width: 68ch; font-size: 17px; color: var(--ink-muted); line-height: 1.7; }
 
@@ -146,6 +147,10 @@
   .card .repo-link { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; }
   .card .repo-link a { text-decoration: none; border-bottom: 1px solid var(--copper); }
   .card .repo-link a:hover { color: var(--copper-dark); }
+  .card .ee-block { border-left: 2px solid var(--copper); background: var(--paper); padding: 10px 12px 8px; margin: -4px 0 16px; }
+  .card .ee-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--copper-dark); margin-bottom: 6px; }
+  .card .ee-block ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-muted); line-height: 1.5; }
+  .card .ee-block li + li { margin-top: 4px; }
   .card .private-note { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--ink-faint); }
 
   /* ---------- blueprint diagrams ---------- */
@@ -204,8 +209,8 @@
     <div class="brand">Latent Systems<span>.</span></div>
     <div class="header-right">
       <nav class="links">
-        <a href="#skills"><span data-lang="en">Skills</span><span data-lang="fr" hidden>Compétences</span></a>
         <a href="#projects"><span data-lang="en">Projects</span><span data-lang="fr" hidden>Projets</span></a>
+        <a href="#skills"><span data-lang="en">Skills</span><span data-lang="fr" hidden>Compétences</span></a>
         <a href="#contact">Contact</a>
         <a href="https://github.com/cbicari" target="_blank" rel="noopener">GitHub</a>
       </nav>
@@ -217,20 +222,20 @@
   <div class="wrap">
     <p class="byline">
       <span data-lang="en">Charles Bicari —
-        <span class="term" tabindex="0">embedded systems<span class="term-tip">Software running directly on hardware — microcontrollers, sensors, motors — in real time, close to the physical world rather than in a browser or a datacenter.</span></span>,
-        <span class="term" tabindex="0">intermedia<span class="term-tip">Work that lives between mediums — sound, image, movement, circuitry — where the connections themselves are the material, not just the parts.</span></span>
+        <span class="term" tabindex="0">systems engineer<span class="term-tip">Designing the whole chain — hardware, power, firmware, OS, network and software — so a piece works as one system in the conditions it has to live in.</span></span>,
+        <span class="term" tabindex="0">embedded developer<span class="term-tip">Software running directly on hardware — microcontrollers, sensors, motors — in real time, close to the physical world rather than in a browser or a datacenter.</span></span>
         &amp;
-        <span class="term" tabindex="0">AI<span class="term-tip">Local and small-scale: on-device inference, tinyML, and creative or generative models — not large cloud-scale systems.</span></span>
+        <span class="term" tabindex="0">creative AI technologist<span class="term-tip">Local and small-scale: on-device and distributed inference, agentic systems, and creative or generative models — not large cloud-scale systems.</span></span>
       </span>
       <span data-lang="fr" hidden>Charles Bicari —
-        <span class="term" tabindex="0">systèmes embarqués<span class="term-tip">Logiciel qui s'exécute directement sur du matériel — microcontrôleurs, capteurs, moteurs — en temps réel, près du monde physique plutôt que dans un navigateur ou un centre de données.</span></span>,
-        <span class="term" tabindex="0">intermédia<span class="term-tip">Un travail qui vit entre les médiums — son, image, mouvement, circuits — où les connexions elles-mêmes sont la matière, pas seulement les pièces.</span></span>
+        <span class="term" tabindex="0">ingénierie de systèmes<span class="term-tip">Concevoir toute la chaîne — matériel, alimentation, firmware, OS, réseau et logiciel — pour qu'une œuvre fonctionne comme un seul système dans les conditions où elle doit vivre.</span></span>,
+        <span class="term" tabindex="0">développement embarqué<span class="term-tip">Logiciel qui s'exécute directement sur du matériel — microcontrôleurs, capteurs, moteurs — en temps réel, près du monde physique plutôt que dans un navigateur ou un centre de données.</span></span>
         et
-        <span class="term" tabindex="0">IA<span class="term-tip">Locale et à petite échelle : inférence sur l'appareil, tinyML, et modèles créatifs ou génératifs — pas de systèmes infonuagiques à grande échelle.</span></span>
+        <span class="term" tabindex="0">technologies d'IA créative<span class="term-tip">Locale et à petite échelle : inférence sur l'appareil et distribuée, systèmes agentiques, et modèles créatifs ou génératifs — pas de systèmes infonuagiques à grande échelle.</span></span>
       </span>
     </p>
     <h1>
-      <span data-lang="en">The surface, seen from below.<br>Signals, before they arrive.<br>Intentions, drafted into form.</span>
+      <span data-lang="en">The surface, seen from below.</span>
       <span data-lang="fr" hidden>Des systèmes embarqués pour du matériel qui doit fonctionner en temps réel.</span>
     </h1>
     <p class="sub">
@@ -246,16 +251,12 @@
         <a href="https://sat.qc.ca/fr/lab" target="_blank" rel="noopener">Laboratoire d'innovation de la Société des Arts Technologiques</a>.
       </span>
     </p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="#projects">
-        <span data-lang="en">See the work</span>
-        <span data-lang="fr" hidden>Voir les projets</span>
-      </a>
-      <a class="btn btn-secondary" href="#contact">
-        <span data-lang="en">Get in touch</span>
-        <span data-lang="fr" hidden>Me contacter</span>
-      </a>
-    </div>
+    <p class="sub approach-text">Most of what's here starts as an artistic or creative intention — a gesture, an installation, an
+    instrument — that needs a system underneath it to actually exist. The engineering is in service of that:
+    understanding a specific situation closely enough to know what it really requires. These projects are
+    built to work in the conditions they're actually meant for — in a gallery, on a stage, outdoors,
+    unattended overnight. That means understanding the specific conditions a piece has to live in before
+    deciding how to build it.</p>
 
     <div class="console" role="img" aria-label="Simulated device console cycling through real telemetry lines from the projects below">
       <div class="console-head">
@@ -268,294 +269,8 @@
   </div>
 </section>
 
-<section class="approach">
-  <div class="wrap">
-    <p>Most of what's here starts as an artistic or creative intention — a gesture, an installation, an
-    instrument — that needs a system underneath it to actually exist. The engineering is in service of that:
-    understanding a specific situation closely enough to know what it really requires. These projects are
-    built to work in the conditions they're actually meant for — in a gallery, on a stage, outdoors,
-    unattended overnight. That means understanding the specific conditions a piece has to live in before
-    deciding how to build it.</p>
-  </div>
-</section>
-
-<section class="skills" id="skills">
-  <div class="wrap">
-    <details class="skills-box" id="skills-box">
-    <summary>
-      <h2 class="eyebrow">
-        <span data-lang="en">Skills</span><span data-lang="fr" hidden>Compétences</span>
-      </h2>
-      <span class="skills-toggle" aria-hidden="true"></span>
-    </summary>
-    <div class="skill-grid">
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Languages &amp; build tooling</span>
-          <span data-lang="fr" hidden>Langages et outils de build</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">C++</span><span class="tag">C</span><span class="tag">Python</span>
-          <span class="tag">Bash</span><span class="tag">CMake</span><span class="tag">PlatformIO</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Embedded platforms</span>
-          <span data-lang="fr" hidden>Plateformes embarquées</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">ESP32-S3/C3</span><span class="tag">Teensy 4.1</span>
-          <span class="tag">Raspberry Pi 4/5</span><span class="tag">Arduino</span>
-          <span class="tag">FreeRTOS</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Protocols &amp; networking</span>
-          <span data-lang="fr" hidden>Protocoles et réseau</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">OSC</span><span class="tag">BLE advertising</span>
-          <span class="tag">WiFi STA/AP</span><span class="tag">UDP</span>
-          <span class="tag">SLIP serial</span><span class="tag">mDNS</span><span class="tag">Ethernet/PoE</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Linux &amp; systems</span>
-          <span data-lang="fr" hidden>Linux et systèmes</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">udev</span><span class="tag">V4L2</span><span class="tag">kernel modules</span>
-          <span class="tag">GStreamer</span><span class="tag">systemd</span>
-          <span class="tag">distributed orchestration</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Agentic &amp; distributed AI</span>
-          <span data-lang="fr" hidden>IA agentique et distribuée</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">agentic AI</span><span class="tag">multi-agent systems</span>
-          <span class="tag">distributed &amp; mesh inference</span><span class="tag">edge/local inference</span>
-          <span class="tag">local LLMs (LM Studio)</span>
-          <span class="tag">Whisper STT</span><span class="tag">output validation</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">ML &amp; edge AI</span>
-          <span data-lang="fr" hidden>IA embarquée et ML</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">PyTorch</span><span class="tag">VLM inference</span>
-          <span class="tag">LoRA fine-tuning</span><span class="tag">MediaPipe</span>
-          <span class="tag">RAVE / nn~</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Audio, DSP &amp; sequencing</span>
-          <span data-lang="fr" hidden>Audio, DSP et séquençage</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">real-time synthesis</span><span class="tag">DSP (numpy/scipy)</span>
-          <span class="tag">drum &amp; FM synthesis</span><span class="tag">sequencing &amp; clock sync</span>
-          <span class="tag">microtonal tuning</span><span class="tag">speech synthesis (eSpeak)</span>
-          <span class="tag">MIDI</span><span class="tag">Pure Data/JACK</span>
-          <span class="tag">modular / Eurorack</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <h3>
-          <span data-lang="en">Tooling &amp; practices</span>
-          <span data-lang="fr" hidden>Outils et pratiques</span>
-        </h3>
-        <div class="tag-row">
-          <span class="tag">Git</span><span class="tag">GitHub Actions CI</span>
-          <span class="tag">Doxygen / mdBook</span><span class="tag">Syncthing</span>
-          <span class="tag">EEPROM persistence</span>
-        </div>
-      </div>
-    </div>
-    </details>
-  </div>
-</section>
-
 <section class="projects" id="projects">
   <div class="wrap">
-
-    <div class="pillar">
-      <div class="pillar-label"><span data-lang="en">Real-time embedded control</span><span data-lang="fr" hidden>Contrôle embarqué temps réel</span></div>
-      <div class="card-grid">
-
-        <div class="card">
-          <h3>Puara — embedded framework</h3>
-          <div class="bp-panel">
-            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: core puara-module and puara-gestures libraries feed synchronized PlatformIO and Arduino templates, producing a flashed ESP32 device.">
-              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
-              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
-              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
-              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="34" text-anchor="middle">puara-module + puara-gestures</text>
-              <text class="bp-sub" x="200" y="47" text-anchor="middle">core C++ libraries</text>
-              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="94" text-anchor="middle">PlatformIO + Arduino templates</text>
-              <text class="bp-sub" x="200" y="107" text-anchor="middle">synchronized packagings</text>
-              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
-              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Flashed ESP32 device</text>
-              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">firmware + filesystem</text>
-            </svg>
-          </div>
-          <p>
-            <span data-lang="en">Co-maintain a 4-repo open-source C++ framework for networked ESP32 controllers: a core
-            library abstracting WiFi, a browser-based settings server, and persistent config; a standalone
-            gesture-recognition library; and two synchronized packagings covering OSC, BLE advertising, and
-            libmapper. Used and forked by outside researchers and students.</span>
-            <span data-lang="fr" hidden>Co-maintiens un framework C++ open source réparti sur 4 dépôts pour des contrôleurs ESP32 en
-            réseau : une bibliothèque centrale qui abstrait le WiFi, un serveur de réglages basé sur navigateur
-            et une configuration persistante ; une bibliothèque autonome de reconnaissance de gestes ; et deux
-            conditionnements synchronisés couvrant OSC, l'annonce BLE et libmapper. Utilisé et forké par des
-            chercheurs et étudiants externes.</span>
-          </p>
-          <div class="tag-row">
-            <span class="tag">C++</span><span class="tag">ESP32</span><span class="tag">WiFi/BLE</span>
-            <span class="tag">OSC</span><span class="tag">CI</span>
-          </div>
-          <div class="repo-link">
-            <a href="https://github.com/Puara/puara-module" target="_blank" rel="noopener">puara-module</a> ·
-            <a href="https://github.com/Puara/puara-module-templates" target="_blank" rel="noopener">templates</a> ·
-            <a href="https://github.com/Puara/puara-arduino" target="_blank" rel="noopener">arduino</a> ·
-            <a href="https://github.com/Puara/puara-gestures" target="_blank" rel="noopener">gestures</a> ·
-            <span data-lang="en"><a href="puara_ecosystem_architecture_en.html">architecture write-up</a></span>
-            <span data-lang="fr" hidden><a href="puara_ecosystem_architecture_fr.html">note d'architecture</a></span>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Networked kinetic pendulum</h3>
-          <div class="bp-panel">
-            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: four Teensy 4.1 controllers drive motor and coil drivers, which actuate the pendulum's physical carriages and rotary drive.">
-              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
-              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
-              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
-              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="34" text-anchor="middle">4 Teensy 4.1 controllers</text>
-              <text class="bp-sub" x="200" y="47" text-anchor="middle">OSC over SLIP serial</text>
-              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="94" text-anchor="middle">Motor and coil drivers</text>
-              <text class="bp-sub" x="200" y="107" text-anchor="middle">Cytron boards, electromagnets</text>
-              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
-              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Physical actuators</text>
-              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">carriages and rotary drive</text>
-            </svg>
-          </div>
-          <p>
-            <span data-lang="en">Closed-loop control firmware for a multi-segment kinetic installation: four independent
-            Teensy 4.1 controllers communicating over OSC/SLIP-serial, with encoder feedback, inter-carriage
-            safety interlocks, EEPROM crash recovery, and direction-aware electromagnetic coil commutation.</span>
-            <span data-lang="fr" hidden>Firmware de contrôle en boucle fermée pour une installation cinétique à segments
-            multiples : quatre contrôleurs Teensy 4.1 indépendants communiquant en OSC via liaison série SLIP,
-            avec rétroaction d'encodeurs, verrouillages de sécurité inter-chariots, récupération après panne
-            via EEPROM et commutation électromagnétique des bobines selon le sens de déplacement.</span>
-          </p>
-          <div class="tag-row">
-            <span class="tag">C++</span><span class="tag">Teensy 4.1</span><span class="tag">OSC</span>
-            <span class="tag">encoders</span><span class="tag">EEPROM</span>
-          </div>
-          <div class="private-note">
-            <span data-lang="en">Private firmware — available on request. <a href="pendulum_architecture_en.html">Read the architecture write-up →</a></span>
-            <span data-lang="fr" hidden>Firmware privé — disponible sur demande. <a href="pendulum_architecture_fr.html">Lire la note d'architecture →</a></span>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>9-DoF PoE instrument</h3>
-          <div class="bp-panel">
-            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: a MOD-MPU9150 9DoF sensor feeds ESP32-PoE firmware, which fuses orientation and streams it as an OSC bundle over PoE Ethernet.">
-              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
-              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
-              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
-              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="34" text-anchor="middle">MOD-MPU9150 sensor</text>
-              <text class="bp-sub" x="200" y="47" text-anchor="middle">9DoF over I2C, UEXT</text>
-              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="94" text-anchor="middle">ESP32-PoE firmware</text>
-              <text class="bp-sub" x="200" y="107" text-anchor="middle">9-axis Kalman fusion</text>
-              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
-              <text class="bp-out-title" x="200" y="154" text-anchor="middle">OSC bundle, PoE Ethernet</text>
-              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">50 Hz to receiving software</text>
-            </svg>
-          </div>
-          <p>
-            <span data-lang="en">Self-contained 9DoF motion sensor: an MPU9150 module plugs directly into an
-            ESP32-PoE board, which fuses orientation with a 9-axis Kalman filter and streams it as OSC over a
-            single PoE Ethernet cable — no separate power supply. Magnetometer calibration persists to flash
-            and can be triggered locally or remotely.</span>
-            <span data-lang="fr" hidden>Capteur de mouvement 9DoF autonome : un module MPU9150 se branche
-            directement dans une carte ESP32-PoE, qui fusionne l'orientation par filtre de Kalman 9 axes et la
-            diffuse en OSC via un seul câble Ethernet PoE — sans alimentation séparée. Le calibrage du
-            magnétomètre est conservé en flash et peut être déclenché localement ou à distance.</span>
-          </p>
-          <div class="tag-row">
-            <span class="tag">ESP32-PoE</span><span class="tag">OSC</span>
-            <span class="tag">Ethernet/PoE</span><span class="tag">Kalman fusion</span>
-          </div>
-          <div class="private-note">
-            <span data-lang="en">Private firmware — available on request. <a href="antenne_architecture_en.html">Read the architecture write-up →</a></span>
-            <span data-lang="fr" hidden>Firmware privé — disponible sur demande. <a href="antenne_architecture_fr.html">Lire la note d'architecture →</a></span>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Networked frame-difference motion tracker</h3>
-          <div class="bp-panel">
-            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: onboard camera and microphone feed ESP32-S3 firmware, which outputs an OSC bundle over WiFi.">
-              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
-              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
-              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
-              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="34" text-anchor="middle">OV2640 camera, PDM mic</text>
-              <text class="bp-sub" x="200" y="47" text-anchor="middle">onboard sensors</text>
-              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
-              <text class="bp-title" x="200" y="94" text-anchor="middle">ESP32-S3 firmware</text>
-              <text class="bp-sub" x="200" y="107" text-anchor="middle">FreeRTOS tasks, about 30 Hz</text>
-              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
-              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
-              <text class="bp-out-title" x="200" y="154" text-anchor="middle">OSC bundle output</text>
-              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">motion and texture data</text>
-            </svg>
-          </div>
-          <p>
-            <span data-lang="en">ESP32-S3 firmware performing real-time frame-difference motion detection and pixel-texture
-            analysis directly on-device, broadcasting bounding box, centroid, velocity, and zone-based
-            density metrics as OSC at ~30 Hz from concurrent FreeRTOS tasks.</span>
-            <span data-lang="fr" hidden>Firmware ESP32-S3 effectuant, directement sur l'appareil, une détection de mouvement
-            par différence d'images et une analyse de texture des pixels en temps réel, diffusant en OSC à
-            ~30 Hz la boîte englobante, le centroïde, la vitesse et des métriques de densité par zone, depuis
-            des tâches FreeRTOS concurrentes.</span>
-          </p>
-          <div class="tag-row">
-            <span class="tag">ESP32-S3</span><span class="tag">FreeRTOS</span>
-            <span class="tag">embedded CV</span><span class="tag">OSC</span>
-          </div>
-          <div class="private-note">
-            <span data-lang="en">Private firmware — available on request. <a href="snake_differ_architecture_en.html">Read the architecture write-up →</a></span>
-            <span data-lang="fr" hidden>Firmware privé — disponible sur demande. <a href="snake_differ_architecture_fr.html">Lire la note d'architecture →</a></span>
-          </div>
-        </div>
-
-      </div>
-    </div>
 
     <div class="pillar">
       <div class="pillar-label"><span data-lang="en">AI &amp; distributed systems</span><span data-lang="fr" hidden>IA et systèmes distribués</span></div>
@@ -815,6 +530,47 @@
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-label"><span data-lang="en">Custom OS, drivers &amp; peripherals</span><span data-lang="fr" hidden>OS sur mesure, pilotes et périphériques</span></div>
+      <div class="card-grid">
+
+        <div class="card">
+          <h3>Embedded 360° camera OS &amp; software stack</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: a custom Yocto image on a Jetson Orin NX boots from RAM straight into a GPU stitching pipeline that turns two synchronised fisheye sensors into a live 360-degree image, controlled over OSC.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">Custom Yocto image, Orin NX</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">carrier bring-up, RAM-resident root</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">GPU stitching pipeline</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">2× synced fisheye → 360°, IMU level</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Live 360° image in ≈ 20 s</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">OSC control · health band · fail-safe</text>
+            </svg>
+          </div>
+          <p>Operating system and software stack for a body-worn 360° camera: a reproducible Yocto image for a
+          third-party Jetson carrier, a deterministic boot that runs from RAM, a GPU stitching shader with
+          graceful dropout handling and an in-image health display, OSC remote control, and a measure-on-target
+          optimisation loop that cut GPU load by a quarter.</p>
+          <div class="tag-row">
+            <span class="tag">Embedded Linux</span><span class="tag">Yocto</span>
+            <span class="tag">NVIDIA Jetson</span><span class="tag">GPU shaders</span>
+            <span class="tag">OSC</span>
+          </div>
+          <div class="repo-link">
+            <a href="embedded_camera_os.html">full design write-up →</a>
+          </div>
+        </div>
+
         <div class="card">
           <h3>Firefly MV / dc1394 camera integration</h3>
           <div class="bp-panel">
@@ -860,8 +616,179 @@
 
       </div>
     </div>
+
     <div class="pillar">
-      <div class="pillar-label"><span data-lang="en">Signal architecture &amp; instrument design</span><span data-lang="fr" hidden>Architecture de signal et conception d'instruments</span></div>
+      <div class="pillar-label"><span data-lang="en">Real-time embedded control</span><span data-lang="fr" hidden>Contrôle embarqué temps réel</span></div>
+      <div class="card-grid">
+
+        <div class="card">
+          <h3>Puara — embedded framework</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: core puara-module and puara-gestures libraries feed synchronized PlatformIO and Arduino templates, producing a flashed ESP32 device.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">puara-module + puara-gestures</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">core C++ libraries</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">PlatformIO + Arduino templates</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">synchronized packagings</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Flashed ESP32 device</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">firmware + filesystem</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">Co-maintain a 4-repo open-source C++ framework for networked ESP32 controllers: a core
+            library abstracting WiFi, a browser-based settings server, and persistent config; a standalone
+            gesture-recognition library; and two synchronized packagings covering OSC, BLE advertising, and
+            libmapper. Used and forked by outside researchers and students.</span>
+            <span data-lang="fr" hidden>Co-maintiens un framework C++ open source réparti sur 4 dépôts pour des contrôleurs ESP32 en
+            réseau : une bibliothèque centrale qui abstrait le WiFi, un serveur de réglages basé sur navigateur
+            et une configuration persistante ; une bibliothèque autonome de reconnaissance de gestes ; et deux
+            conditionnements synchronisés couvrant OSC, l'annonce BLE et libmapper. Utilisé et forké par des
+            chercheurs et étudiants externes.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">C++</span><span class="tag">ESP32</span><span class="tag">WiFi/BLE</span>
+            <span class="tag">OSC</span><span class="tag">CI</span>
+          </div>
+          <div class="repo-link">
+            <a href="https://github.com/Puara/puara-module" target="_blank" rel="noopener">puara-module</a> ·
+            <a href="https://github.com/Puara/puara-module-templates" target="_blank" rel="noopener">templates</a> ·
+            <a href="https://github.com/Puara/puara-arduino" target="_blank" rel="noopener">arduino</a> ·
+            <a href="https://github.com/Puara/puara-gestures" target="_blank" rel="noopener">gestures</a> ·
+            <span data-lang="en"><a href="puara_ecosystem_architecture_en.html">architecture write-up</a></span>
+            <span data-lang="fr" hidden><a href="puara_ecosystem_architecture_fr.html">note d'architecture</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Networked kinetic pendulum</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: four Teensy 4.1 controllers drive motor and coil drivers, which actuate the pendulum's physical carriages and rotary drive.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">4 Teensy 4.1 controllers</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">OSC over SLIP serial</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">Motor and coil drivers</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">Cytron boards, electromagnets</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">Physical actuators</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">carriages and rotary drive</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">Closed-loop control firmware for a multi-segment kinetic installation: four independent
+            Teensy 4.1 controllers communicating over OSC/SLIP-serial, with encoder feedback, inter-carriage
+            safety interlocks, EEPROM crash recovery, and direction-aware electromagnetic coil commutation.</span>
+            <span data-lang="fr" hidden>Firmware de contrôle en boucle fermée pour une installation cinétique à segments
+            multiples : quatre contrôleurs Teensy 4.1 indépendants communiquant en OSC via liaison série SLIP,
+            avec rétroaction d'encodeurs, verrouillages de sécurité inter-chariots, récupération après panne
+            via EEPROM et commutation électromagnétique des bobines selon le sens de déplacement.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">C++</span><span class="tag">Teensy 4.1</span><span class="tag">OSC</span>
+            <span class="tag">encoders</span><span class="tag">EEPROM</span>
+          </div>
+          <div class="private-note">
+            <span data-lang="en">Private firmware — available on request. <a href="pendulum_architecture_en.html">Read the architecture write-up →</a></span>
+            <span data-lang="fr" hidden>Firmware privé — disponible sur demande. <a href="pendulum_architecture_fr.html">Lire la note d'architecture →</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>9-DoF PoE instrument</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: a MOD-MPU9150 9DoF sensor feeds ESP32-PoE firmware, which fuses orientation and streams it as an OSC bundle over PoE Ethernet.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">MOD-MPU9150 sensor</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">9DoF over I2C, UEXT</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">ESP32-PoE firmware</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">9-axis Kalman fusion</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">OSC bundle, PoE Ethernet</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">50 Hz to receiving software</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">Self-contained 9DoF motion sensor: an MPU9150 module plugs directly into an
+            ESP32-PoE board, which fuses orientation with a 9-axis Kalman filter and streams it as OSC over a
+            single PoE Ethernet cable — no separate power supply. Magnetometer calibration persists to flash
+            and can be triggered locally or remotely.</span>
+            <span data-lang="fr" hidden>Capteur de mouvement 9DoF autonome : un module MPU9150 se branche
+            directement dans une carte ESP32-PoE, qui fusionne l'orientation par filtre de Kalman 9 axes et la
+            diffuse en OSC via un seul câble Ethernet PoE — sans alimentation séparée. Le calibrage du
+            magnétomètre est conservé en flash et peut être déclenché localement ou à distance.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">ESP32-PoE</span><span class="tag">OSC</span>
+            <span class="tag">Ethernet/PoE</span><span class="tag">Kalman fusion</span>
+          </div>
+          <div class="private-note">
+            <span data-lang="en">Private firmware — available on request. <a href="antenne_architecture_en.html">Read the architecture write-up →</a></span>
+            <span data-lang="fr" hidden>Firmware privé — disponible sur demande. <a href="antenne_architecture_fr.html">Lire la note d'architecture →</a></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Networked frame-difference motion tracker</h3>
+          <div class="bp-panel">
+            <svg viewBox="0 0 400 192" role="img" aria-label="Diagram: onboard camera and microphone feed ESP32-S3 firmware, which outputs an OSC bundle over WiFi.">
+              <rect x="0" y="0" width="400" height="192" fill="url(#bpGrid)"/>
+              <path class="bp-corner" d="M10 22 L10 10 L22 10"/>
+              <path class="bp-corner" d="M390 170 L390 182 L378 182"/>
+              <rect class="bp-box" x="90" y="20" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="34" text-anchor="middle">OV2640 camera, PDM mic</text>
+              <text class="bp-sub" x="200" y="47" text-anchor="middle">onboard sensors</text>
+              <line class="bp-line" x1="200" y1="56" x2="200" y2="80" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box" x="90" y="80" width="220" height="36" rx="1"/>
+              <text class="bp-title" x="200" y="94" text-anchor="middle">ESP32-S3 firmware</text>
+              <text class="bp-sub" x="200" y="107" text-anchor="middle">FreeRTOS tasks, about 30 Hz</text>
+              <line class="bp-line" x1="200" y1="116" x2="200" y2="140" marker-end="url(#bpArrow)"/>
+              <rect class="bp-box-out" x="90" y="140" width="220" height="36" rx="1"/>
+              <text class="bp-out-title" x="200" y="154" text-anchor="middle">OSC bundle output</text>
+              <text class="bp-out-sub" x="200" y="167" text-anchor="middle">motion and texture data</text>
+            </svg>
+          </div>
+          <p>
+            <span data-lang="en">ESP32-S3 firmware performing real-time frame-difference motion detection and pixel-texture
+            analysis directly on-device, broadcasting bounding box, centroid, velocity, and zone-based
+            density metrics as OSC at ~30 Hz from concurrent FreeRTOS tasks.</span>
+            <span data-lang="fr" hidden>Firmware ESP32-S3 effectuant, directement sur l'appareil, une détection de mouvement
+            par différence d'images et une analyse de texture des pixels en temps réel, diffusant en OSC à
+            ~30 Hz la boîte englobante, le centroïde, la vitesse et des métriques de densité par zone, depuis
+            des tâches FreeRTOS concurrentes.</span>
+          </p>
+          <div class="tag-row">
+            <span class="tag">ESP32-S3</span><span class="tag">FreeRTOS</span>
+            <span class="tag">embedded CV</span><span class="tag">OSC</span>
+          </div>
+          <div class="private-note">
+            <span data-lang="en">Private firmware — available on request. <a href="snake_differ_architecture_en.html">Read the architecture write-up →</a></span>
+            <span data-lang="fr" hidden>Firmware privé — disponible sur demande. <a href="snake_differ_architecture_fr.html">Lire la note d'architecture →</a></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="pillar">
+      <div class="pillar-label"><span data-lang="en">Signal integrity, power &amp; distribution</span><span data-lang="fr" hidden>Intégrité du signal, alimentation et distribution</span></div>
       <div class="card-grid">
 
         <div class="card">
@@ -899,8 +826,20 @@
             effets — conçue en respectant un budget strict de puissance et d'espace sur trois rangées
             (313 HP, 2,2 A / 0,8 A / 175 mA sur trois rails DC).</span>
           </p>
+          <div class="ee-block">
+            <div class="ee-label"><span data-lang="en">Electrical side</span><span data-lang="fr" hidden>Côté électrique</span></div>
+            <ul>
+              <li><span data-lang="en">Current budgeted per row on all three rails: row 2 alone draws ~46% of the +12 V load and all of the +5 V load.</span>
+                <span data-lang="fr" hidden>Courant budgété par rangée sur les trois rails : la rangée 2 tire à elle seule ~46 % de la charge +12 V et toute la charge +5 V.</span></li>
+              <li><span data-lang="en">Layout checked on space and current together: a case that fits physically can still run out of current headroom.</span>
+                <span data-lang="fr" hidden>Disposition vérifiée à la fois en espace et en courant : un boîtier qui convient physiquement peut quand même manquer de marge en courant.</span></li>
+              <li><span data-lang="en">Buffered multiples and CV distribution so one clock or gesture fans out to several destinations without loading its source.</span>
+                <span data-lang="fr" hidden>Multiples bufférisés et distribution de CV pour qu'une même horloge ou un même geste atteigne plusieurs destinations sans charger la source.</span></li>
+            </ul>
+          </div>
           <div class="tag-row">
             <span class="tag">signal routing</span><span class="tag">power budgeting</span>
+            <span class="tag">DC rail loading</span><span class="tag">CV/gate distribution</span>
             <span class="tag">synthesis</span><span class="tag">improvisation systems</span>
           </div>
           <div class="private-note">
@@ -946,6 +885,111 @@
       </div>
     </div>
 
+  </div>
+</section>
+
+<section class="skills" id="skills">
+  <div class="wrap">
+    <details class="skills-box" id="skills-box">
+    <summary>
+      <h2 class="eyebrow">
+        <span data-lang="en">Skills</span><span data-lang="fr" hidden>Compétences</span>
+      </h2>
+      <span class="skills-toggle" aria-hidden="true"></span>
+    </summary>
+    <div class="skill-grid">
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Languages &amp; build tooling</span>
+          <span data-lang="fr" hidden>Langages et outils de build</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">C++</span><span class="tag">C</span><span class="tag">Python</span>
+          <span class="tag">Bash</span><span class="tag">CMake</span><span class="tag">PlatformIO</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Embedded platforms</span>
+          <span data-lang="fr" hidden>Plateformes embarquées</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">ESP32-S3/C3</span><span class="tag">Teensy 4.1</span>
+          <span class="tag">Raspberry Pi 4/5</span><span class="tag">Arduino</span>
+          <span class="tag">FreeRTOS</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Protocols &amp; networking</span>
+          <span data-lang="fr" hidden>Protocoles et réseau</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">OSC</span><span class="tag">BLE advertising</span>
+          <span class="tag">WiFi STA/AP</span><span class="tag">UDP</span>
+          <span class="tag">SLIP serial</span><span class="tag">mDNS</span><span class="tag">Ethernet/PoE</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Linux &amp; systems</span>
+          <span data-lang="fr" hidden>Linux et systèmes</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">udev</span><span class="tag">V4L2</span><span class="tag">kernel modules</span>
+          <span class="tag">GStreamer</span><span class="tag">systemd</span>
+          <span class="tag">distributed orchestration</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Agentic &amp; distributed AI</span>
+          <span data-lang="fr" hidden>IA agentique et distribuée</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">agentic AI</span><span class="tag">multi-agent systems</span>
+          <span class="tag">distributed &amp; mesh inference</span><span class="tag">edge/local inference</span>
+          <span class="tag">local LLMs (LM Studio)</span>
+          <span class="tag">Whisper STT</span><span class="tag">output validation</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">ML &amp; edge AI</span>
+          <span data-lang="fr" hidden>IA embarquée et ML</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">PyTorch</span><span class="tag">VLM inference</span>
+          <span class="tag">LoRA fine-tuning</span><span class="tag">MediaPipe</span>
+          <span class="tag">RAVE / nn~</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Audio, DSP &amp; sequencing</span>
+          <span data-lang="fr" hidden>Audio, DSP et séquençage</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">real-time synthesis</span><span class="tag">DSP (numpy/scipy)</span>
+          <span class="tag">drum &amp; FM synthesis</span><span class="tag">sequencing &amp; clock sync</span>
+          <span class="tag">microtonal tuning</span><span class="tag">speech synthesis (eSpeak)</span>
+          <span class="tag">MIDI</span><span class="tag">Pure Data/JACK</span>
+          <span class="tag">modular / Eurorack</span>
+        </div>
+      </div>
+      <div class="skill-group">
+        <h3>
+          <span data-lang="en">Tooling &amp; practices</span>
+          <span data-lang="fr" hidden>Outils et pratiques</span>
+        </h3>
+        <div class="tag-row">
+          <span class="tag">Git</span><span class="tag">GitHub Actions CI</span>
+          <span class="tag">Doxygen / mdBook</span><span class="tag">Syncthing</span>
+          <span class="tag">EEPROM persistence</span>
+        </div>
+      </div>
+    </div>
+    </details>
   </div>
 </section>
 
